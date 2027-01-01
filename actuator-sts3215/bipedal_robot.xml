@@ -1,0 +1,465 @@
+<?xml version="1.0" ?>
+<!-- Generated using onshape-to-robot -->
+<!-- Onshape https://cad.onshape.com/documents/941940523a332ceda5d9c463/w/ecc6b57ee73fdd5d98f41717/e/87c89276e9f7257beb68794b -->
+<mujoco model="Bipedal Robot">
+  <compiler angle="radian" meshdir="assets" autolimits="true"/>
+  <default>
+    <default class="Bipedal Robot">
+      <!-- Nominal values used for the STS3215 class is from https://github.com/TheRobotStudio/SO-ARM100/blob/main/Simulation/SO101/so101_new_calib.xml -->
+      <default class="STS3215">
+        <joint damping="0.60" frictionloss="0.052" armature="0.028"/>
+        <position kp="998.22" kv="2.731" forcerange="-2.94 2.94"/>
+      </default>
+      <default class="backlash">
+        <!-- +/- 0.87° of backlash -->
+        <joint damping="0.01" frictionloss="0" armature="0.01" limited="true" range="-0.015184364492350668 0.015184364492350668"/>
+      </default>
+      <default class="visual">
+        <geom type="mesh" contype="0" conaffinity="0" group="2"/>
+      </default>
+      <default class="collision">
+        <geom group="3"/>
+      </default>
+    </default>
+  </default>
+  <worldbody>
+    <!-- Link torso_battery_platform -->
+    <body name="torso_battery_platform" pos="0 0 0" quat="1 0 0 0" childclass="Bipedal Robot">
+      <freejoint name="torso_battery_platform_freejoint"/>
+      <inertial pos="2.2637e-08 0.0379074 -0.00498396" mass="0.286424" fullinertia="0.000267244 0.000329872 0.000481256 -4.75e-10 1.93e-10 -3.65074e-05"/>
+      <!-- Part torso_front_bridge -->
+      <geom type="mesh" class="visual" pos="0.0305327 0 0.00182616" quat="1 -0 -0 -0" mesh="torso_front_bridge" material="torso_front_bridge_material"/>
+      <geom type="mesh" class="collision" pos="0.0305327 0 0.00182616" quat="1 -0 -0 -0" mesh="torso_front_bridge" material="torso_front_bridge_material"/>
+      <!-- Part torso_vertical_bridge -->
+      <geom type="mesh" class="visual" pos="0.0305327 0 0.00182616" quat="1 0 0 0" mesh="torso_vertical_bridge" material="torso_vertical_bridge_material"/>
+      <geom type="mesh" class="collision" pos="0.0305327 0 0.00182616" quat="1 0 0 0" mesh="torso_vertical_bridge" material="torso_vertical_bridge_material"/>
+      <!-- Part torso_vertical_handle_bridge -->
+      <geom type="mesh" class="visual" pos="0.0305327 0 0.00182616" quat="1 0 0 -0" mesh="torso_vertical_handle_bridge" material="torso_vertical_handle_bridge_material"/>
+      <geom type="mesh" class="collision" pos="0.0305327 0 0.00182616" quat="1 0 0 -0" mesh="torso_vertical_handle_bridge" material="torso_vertical_handle_bridge_material"/>
+      <!-- Part main -->
+      <geom type="mesh" class="visual" pos="-0.0467546 0.0177 -0.0140546" quat="0.270598 -0.270598 0.653281 0.653281" mesh="main" material="main_material"/>
+      <geom type="mesh" class="collision" pos="-0.0467546 0.0177 -0.0140546" quat="0.270598 -0.270598 0.653281 0.653281" mesh="main" material="main_material"/>
+      <!-- Part 1500mah_lipo -->
+      <geom type="mesh" class="visual" pos="-0 0.05575 -0.0001" quat="1 0 0 0" mesh="1500mah_lipo" material="1500mah_lipo_material"/>
+      <geom type="mesh" class="collision" pos="-0 0.05575 -0.0001" quat="1 0 0 0" mesh="1500mah_lipo" material="1500mah_lipo_material"/>
+      <!-- Part torso_handle -->
+      <geom type="mesh" class="visual" pos="0.0305327 0 0.00182616" quat="1 -0 -0 -0" mesh="torso_handle" material="torso_handle_material"/>
+      <geom type="mesh" class="collision" pos="0.0305327 0 0.00182616" quat="1 -0 -0 -0" mesh="torso_handle" material="torso_handle_material"/>
+      <!-- Part main_2 -->
+      <geom type="mesh" class="visual" pos="0.0467546 0.0177 -0.0140546" quat="0.653281 -0.653281 0.270598 0.270598" mesh="main" material="main_material"/>
+      <geom type="mesh" class="collision" pos="0.0467546 0.0177 -0.0140546" quat="0.653281 -0.653281 0.270598 0.270598" mesh="main" material="main_material"/>
+      <!-- Part torso_electronics -->
+      <geom type="mesh" class="visual" pos="0.0305327 0 0.00182616" quat="1 -0 -0 -0" mesh="torso_electronics" material="torso_electronics_material"/>
+      <geom type="mesh" class="collision" pos="0.0305327 0 0.00182616" quat="1 -0 -0 -0" mesh="torso_electronics" material="torso_electronics_material"/>
+      <!-- Part torso_battery_platform -->
+      <geom type="mesh" class="visual" pos="0.0305327 0 0.00182616" quat="1 -0 -0 -0" mesh="torso_battery_platform" material="torso_battery_platform_material"/>
+      <geom type="mesh" class="collision" pos="0.0305327 0 0.00182616" quat="1 -0 -0 -0" mesh="torso_battery_platform" material="torso_battery_platform_material"/>
+      <!-- Frame imu -->
+      <site group="3" name="imu" pos="-0 0.02005 0.019" quat="1 -0 -0 -0"/>
+      <!-- Frame midplane_battery -->
+      <site group="3" name="midplane_battery" pos="-0 0.05575 -0.0001" quat="0.5 -0.5 -0.5 0.5"/>
+      <!-- Frame safety_gantry -->
+      <site group="3" name="safety_gantry" pos="-0 0.0544 0.052" quat="1 -0 -0 -0"/>
+      <!-- Link ac2 -->
+      <body name="ac2" pos="0.0555934 0.0351 -0.0228935" quat="0.653281 0.653281 0.270598 -0.270598">
+        <!-- Joint from torso_battery_platform to ac2 -->
+        <joint axis="0 0 1" name="right_hip_roll" type="hinge" range="-0.191986217719 0.349065850399" class="STS3215"/>
+        <joint name="backlash_joint" class="backlash" axis="0 0 1" type="hinge"/>
+        <inertial pos="0.000580003 -0.0177983 -0.00073762" mass="0.058902" fullinertia="4.21229e-05 3.20764e-05 2.47337e-05 -5.53785e-06 6.3275e-08 -5.69905e-06"/>
+        <!-- Part m3x6_screw -->
+        <geom type="mesh" class="visual" pos="-0.00388909 -0.0108891 0.0187517" quat="0.92388 -0 -0 0.382683" mesh="m3x6_screw" material="m3x6_screw_material"/>
+        <geom type="mesh" class="collision" pos="-0.00388909 -0.0108891 0.0187517" quat="0.92388 -0 -0 0.382683" mesh="m3x6_screw" material="m3x6_screw_material"/>
+        <!-- Part m3x6_screw_2 -->
+        <geom type="mesh" class="visual" pos="0.00519706 -0.0477649 -0.0213985" quat="0.270598 -0.270598 -0.653281 0.653281" mesh="m3x6_screw" material="m3x6_screw_material"/>
+        <geom type="mesh" class="collision" pos="0.00519706 -0.0477649 -0.0213985" quat="0.270598 -0.270598 -0.653281 0.653281" mesh="m3x6_screw" material="m3x6_screw_material"/>
+        <!-- Part m3x6_screw_3 -->
+        <geom type="mesh" class="visual" pos="-0.0137886 -0.0207886 0.0187517" quat="0.92388 -0 -0 0.382683" mesh="m3x6_screw" material="m3x6_screw_material"/>
+        <geom type="mesh" class="collision" pos="-0.0137886 -0.0207886 0.0187517" quat="0.92388 -0 -0 0.382683" mesh="m3x6_screw" material="m3x6_screw_material"/>
+        <!-- Part m3x6_screw_4 -->
+        <geom type="mesh" class="visual" pos="0.00519706 -0.0477649 -0.00739854" quat="0.270598 -0.270598 -0.653281 0.653281" mesh="m3x6_screw" material="m3x6_screw_material"/>
+        <geom type="mesh" class="collision" pos="0.00519706 -0.0477649 -0.00739854" quat="0.270598 -0.270598 -0.653281 0.653281" mesh="m3x6_screw" material="m3x6_screw_material"/>
+        <!-- Part m3x6_screw_5 -->
+        <geom type="mesh" class="visual" pos="-0.00388909 -0.0207886 0.0187517" quat="0.92388 -0 -0 0.382683" mesh="m3x6_screw" material="m3x6_screw_material"/>
+        <geom type="mesh" class="collision" pos="-0.00388909 -0.0207886 0.0187517" quat="0.92388 -0 -0 0.382683" mesh="m3x6_screw" material="m3x6_screw_material"/>
+        <!-- Part m3x6_screw_6 -->
+        <geom type="mesh" class="visual" pos="0.0101468 -0.0527146 -0.0143985" quat="0.270598 -0.270598 -0.653281 0.653281" mesh="m3x6_screw" material="m3x6_screw_material"/>
+        <geom type="mesh" class="collision" pos="0.0101468 -0.0527146 -0.0143985" quat="0.270598 -0.270598 -0.653281 0.653281" mesh="m3x6_screw" material="m3x6_screw_material"/>
+        <!-- Part support_hip_roll -->
+        <geom type="mesh" class="visual" pos="0.00707107 -0.0212132 -0.0193483" quat="0.653281 -0.653281 -0.270598 0.270598" mesh="support_hip_roll" material="support_hip_roll_material"/>
+        <geom type="mesh" class="collision" pos="0.00707107 -0.0212132 -0.0193483" quat="0.653281 -0.653281 -0.270598 0.270598" mesh="support_hip_roll" material="support_hip_roll_material"/>
+        <!-- Part ac2 -->
+        <geom type="mesh" class="visual" pos="-0 -0.0125 0.0496517" quat="0.707107 0 -0 0.707107" mesh="ac2" material="ac2_material"/>
+        <geom type="mesh" class="collision" pos="-0 -0.0125 0.0496517" quat="0.707107 0 -0 0.707107" mesh="ac2" material="ac2_material"/>
+        <!-- Part m3x6_screw_7 -->
+        <geom type="mesh" class="visual" pos="0.000247309 -0.0428151 -0.0143985" quat="0.270598 -0.270598 -0.653281 0.653281" mesh="m3x6_screw" material="m3x6_screw_material"/>
+        <geom type="mesh" class="collision" pos="0.000247309 -0.0428151 -0.0143985" quat="0.270598 -0.270598 -0.653281 0.653281" mesh="m3x6_screw" material="m3x6_screw_material"/>
+        <!-- Part m3x6_screw_8 -->
+        <geom type="mesh" class="visual" pos="-0.0137886 -0.0108891 0.0187517" quat="0.92388 -0 -0 0.382683" mesh="m3x6_screw" material="m3x6_screw_material"/>
+        <geom type="mesh" class="collision" pos="-0.0137886 -0.0108891 0.0187517" quat="0.92388 -0 -0 0.382683" mesh="m3x6_screw" material="m3x6_screw_material"/>
+        <!-- Part main_hip_roll -->
+        <geom type="mesh" class="visual" pos="0.00707107 -0.0212132 -0.0193" quat="0.653281 -0.653281 -0.270598 0.270598" mesh="main_hip_roll" material="main_hip_roll_material"/>
+        <geom type="mesh" class="collision" pos="0.00707107 -0.0212132 -0.0193" quat="0.653281 -0.653281 -0.270598 0.270598" mesh="main_hip_roll" material="main_hip_roll_material"/>
+        <!-- Part ac1 -->
+        <geom type="mesh" class="visual" pos="-0.0125 -0 0.0174" quat="0 1 0 0" mesh="ac1" material="ac1_material"/>
+        <geom type="mesh" class="collision" pos="-0.0125 -0 0.0174" quat="0 1 0 0" mesh="ac1" material="ac1_material"/>
+        <!-- Part support_hip_connector -->
+        <geom type="mesh" class="visual" pos="0.00707107 -0.0212132 -0.0193483" quat="0.653281 -0.653281 -0.270598 0.270598" mesh="support_hip_connector" material="support_hip_connector_material"/>
+        <geom type="mesh" class="collision" pos="0.00707107 -0.0212132 -0.0193483" quat="0.653281 -0.653281 -0.270598 0.270598" mesh="support_hip_connector" material="support_hip_connector_material"/>
+        <!-- Part support_hip_pitch -->
+        <geom type="mesh" class="visual" pos="0.00707107 -0.0212132 -0.0193483" quat="0.653281 -0.653281 -0.270598 0.270598" mesh="support_hip_pitch" material="support_hip_pitch_material"/>
+        <geom type="mesh" class="collision" pos="0.00707107 -0.0212132 -0.0193483" quat="0.653281 -0.653281 -0.270598 0.270598" mesh="support_hip_pitch" material="support_hip_pitch_material"/>
+        <!-- Part ac1_2 -->
+        <geom type="mesh" class="visual" pos="-0.0124018 -0.0281861 -0.0281388" quat="0.5 -0.707107 -0 -0.5" mesh="ac1" material="ac1_material"/>
+        <geom type="mesh" class="collision" pos="-0.0124018 -0.0281861 -0.0281388" quat="0.5 -0.707107 -0 -0.5" mesh="ac1" material="ac1_material"/>
+        <!-- Part main_hip_pitch -->
+        <geom type="mesh" class="visual" pos="0.00707107 -0.0212132 -0.0193" quat="0.653281 -0.653281 -0.270598 0.270598" mesh="main_hip_pitch" material="main_hip_pitch_material"/>
+        <geom type="mesh" class="collision" pos="0.00707107 -0.0212132 -0.0193" quat="0.653281 -0.653281 -0.270598 0.270598" mesh="main_hip_pitch" material="main_hip_pitch_material"/>
+        <!-- Part ac2_2 -->
+        <geom type="mesh" class="visual" pos="-0.0227414 -0.0635256 -0.0105094" quat="0 -0.5 -0.5 0.707107" mesh="ac2" material="ac2_material"/>
+        <geom type="mesh" class="collision" pos="-0.0227414 -0.0635256 -0.0105094" quat="0 -0.5 -0.5 0.707107" mesh="ac2" material="ac2_material"/>
+        <!-- Link main -->
+        <body name="main" pos="0.00615183 -0.0221324 -0.0193" quat="0.5 -0.707107 -0 -0.5">
+          <!-- Joint from ac2 to main -->
+          <joint axis="0 0 1" name="right_hip_pitch" type="hinge" range="-0.366519142919 7.819075048935" class="STS3215"/>
+          <joint name="backlash_joint" class="backlash" axis="0 0 1" type="hinge"/>
+          <inertial pos="0.00748023 0.0161406 0.0160097" mass="0.12335" fullinertia="0.000177291 0.000149417 5.47522e-05 -1.61732e-05 -4.4102e-08 -9.447e-08"/>
+          <!-- Part thigh_connector -->
+          <geom type="mesh" class="visual" pos="-0 -0 0.0013" quat="0.653281 0.270598 -0.653281 0.270598" mesh="thigh_connector" material="thigh_connector_material"/>
+          <geom type="mesh" class="collision" pos="-0 -0 0.0013" quat="0.653281 0.270598 -0.653281 0.270598" mesh="thigh_connector" material="thigh_connector_material"/>
+          <!-- Part hip_pitch_thigh -->
+          <geom type="mesh" class="visual" pos="-0 -0 0.0013" quat="0.653281 0.270598 -0.653281 0.270598" mesh="hip_pitch_thigh" material="hip_pitch_thigh_material"/>
+          <geom type="mesh" class="collision" pos="-0 -0 0.0013" quat="0.653281 0.270598 -0.653281 0.270598" mesh="hip_pitch_thigh" material="hip_pitch_thigh_material"/>
+          <!-- Part main_3 -->
+          <geom type="mesh" class="visual" pos="0.00528273 0.0113288 0.0494" quat="0 0.5373 -0.843391 0" mesh="main" material="main_material"/>
+          <geom type="mesh" class="collision" pos="0.00528273 0.0113288 0.0494" quat="0 0.5373 -0.843391 0" mesh="main" material="main_material"/>
+          <!-- Part main_4 -->
+          <geom type="mesh" class="visual" pos="0.00528273 0.0113288 -0.0174" quat="0.5373 -0 -0 -0.843391" mesh="main" material="main_material"/>
+          <geom type="mesh" class="collision" pos="0.00528273 0.0113288 -0.0174" quat="0.5373 -0 -0 -0.843391" mesh="main" material="main_material"/>
+          <!-- Part knee2shank_spacer -->
+          <geom type="mesh" class="visual" pos="-0 -0 0.0013" quat="0.653281 0.270598 -0.653281 0.270598" mesh="knee2shank_spacer" material="knee2shank_spacer_material"/>
+          <geom type="mesh" class="collision" pos="-0 -0 0.0013" quat="0.653281 0.270598 -0.653281 0.270598" mesh="knee2shank_spacer" material="knee2shank_spacer_material"/>
+          <!-- Part knee_pitch_thigh -->
+          <geom type="mesh" class="visual" pos="-0 -0 0.0013" quat="0.653281 0.270598 -0.653281 0.270598" mesh="knee_pitch_thigh" material="knee_pitch_thigh_material"/>
+          <geom type="mesh" class="collision" pos="-0 -0 0.0013" quat="0.653281 0.270598 -0.653281 0.270598" mesh="knee_pitch_thigh" material="knee_pitch_thigh_material"/>
+          <!-- Part hip2shank_spacer -->
+          <geom type="mesh" class="visual" pos="0 -0 0.0013" quat="0.653281 0.270598 -0.653281 0.270598" mesh="hip2shank_spacer" material="hip2shank_spacer_material"/>
+          <geom type="mesh" class="collision" pos="0 -0 0.0013" quat="0.653281 0.270598 -0.653281 0.270598" mesh="hip2shank_spacer" material="hip2shank_spacer_material"/>
+          <!-- Link knee_arm -->
+          <body name="knee_arm" pos="-0 -0 0.032" quat="0 -0 -0 -1">
+            <!-- Joint from main to knee_arm -->
+            <joint axis="0 0 1" name="right_knee_pitch" type="hinge" range="-1.919862177194 0.366519142919" class="STS3215"/>
+            <joint name="backlash_joint" class="backlash" axis="0 0 1" type="hinge"/>
+            <inertial pos="0.00089323 0.000157501 -0.00107273" mass="0.00972669" fullinertia="2.79547e-07 4.07561e-07 5.82096e-07 -2.3297e-08 1.6744e-08 2.953e-09"/>
+            <!-- Part m3x6_screw_9 -->
+            <geom type="mesh" class="visual" pos="0.0207886 0.00388909 0.014" quat="0 0.382683 -0.92388 0" mesh="m3x6_screw" material="m3x6_screw_material"/>
+            <geom type="mesh" class="collision" pos="0.0207886 0.00388909 0.014" quat="0 0.382683 -0.92388 0" mesh="m3x6_screw" material="m3x6_screw_material"/>
+            <!-- Part m3x6_screw_10 -->
+            <geom type="mesh" class="visual" pos="0.0108891 0.00388909 0.014" quat="0 0.382683 -0.92388 0" mesh="m3x6_screw" material="m3x6_screw_material"/>
+            <geom type="mesh" class="collision" pos="0.0108891 0.00388909 0.014" quat="0 0.382683 -0.92388 0" mesh="m3x6_screw" material="m3x6_screw_material"/>
+            <!-- Part m3x6_screw_11 -->
+            <geom type="mesh" class="visual" pos="0.0108891 0.0137886 0.014" quat="0 0.382683 -0.92388 0" mesh="m3x6_screw" material="m3x6_screw_material"/>
+            <geom type="mesh" class="collision" pos="0.0108891 0.0137886 0.014" quat="0 0.382683 -0.92388 0" mesh="m3x6_screw" material="m3x6_screw_material"/>
+            <!-- Part ac1_3 -->
+            <geom type="mesh" class="visual" pos="-0.0125 -0 0.0174" quat="0 1 0 0" mesh="ac1" material="ac1_material"/>
+            <geom type="mesh" class="collision" pos="-0.0125 -0 0.0174" quat="0 1 0 0" mesh="ac1" material="ac1_material"/>
+            <!-- Part m3x6_screw_12 -->
+            <geom type="mesh" class="visual" pos="0.0207886 0.0137886 0.014" quat="0 0.382683 -0.92388 0" mesh="m3x6_screw" material="m3x6_screw_material"/>
+            <geom type="mesh" class="collision" pos="0.0207886 0.0137886 0.014" quat="0 0.382683 -0.92388 0" mesh="m3x6_screw" material="m3x6_screw_material"/>
+            <!-- Part knee_arm -->
+            <geom type="mesh" class="visual" pos="0 0 -0.0307" quat="0.270598 -0.653281 -0.270598 -0.653281" mesh="knee_arm" material="knee_arm_material"/>
+            <geom type="mesh" class="collision" pos="0 0 -0.0307" quat="0.270598 -0.653281 -0.270598 -0.653281" mesh="knee_arm" material="knee_arm_material"/>
+            <!-- Link parallel_linkage -->
+            <body name="parallel_linkage" pos="0.0216658 0.00382026 -0.0047" quat="0.92388 0 -0 -0.382683">
+              <!-- Joint from knee_arm to parallel_linkage -->
+              <joint axis="0 0 1" name="right_knee2linkage_wheel" type="hinge" class="STS3215"/>
+              <inertial pos="0.0179561 -0.0493339 -0.0025" mass="0.00925" fullinertia="1.91281e-05 2.65239e-06 2.17437e-05 6.9124e-06 -0 0"/>
+              <!-- Part parallel_linkage -->
+              <geom type="mesh" class="visual" pos="-0.0126187 -0.0180213 -0.026" quat="0.5 -0.5 -0.5 -0.5" mesh="parallel_linkage" material="parallel_linkage_material"/>
+              <geom type="mesh" class="collision" pos="-0.0126187 -0.0180213 -0.026" quat="0.5 -0.5 -0.5 -0.5" mesh="parallel_linkage" material="parallel_linkage_material"/>
+              <!-- Part 624zz_bearing -->
+              <geom type="mesh" class="visual" pos="0.0359121 -0.0986677 -0.0025" quat="0.5 0.5 0.5 0.5" mesh="624zz_bearing" material="624zz_bearing_material"/>
+              <geom type="mesh" class="collision" pos="0.0359121 -0.0986677 -0.0025" quat="0.5 0.5 0.5 0.5" mesh="624zz_bearing" material="624zz_bearing_material"/>
+              <!-- Part 624zz_bearing_2 -->
+              <geom type="mesh" class="visual" pos="0 0 -0.0025" quat="0.5 0.5 0.5 0.5" mesh="624zz_bearing" material="624zz_bearing_material"/>
+              <geom type="mesh" class="collision" pos="0 0 -0.0025" quat="0.5 0.5 0.5 0.5" mesh="624zz_bearing" material="624zz_bearing_material"/>
+              <!-- Frame closing_right_knee_linkage_wheel_2 -->
+              <site group="3" name="closing_right_knee_linkage_wheel_2" pos="0.0359121 -0.0986677 -0.005" quat="1 -0 -0 -0"/>
+              <!-- Frame closing_right_knee_linkage_wheel_2_z -->
+              <site group="3" name="closing_right_knee_linkage_wheel_2_z" pos="0.0359121 -0.0986677 0.095" quat="1 -0 -0 -0"/>
+            </body>
+          </body>
+          <!-- Link linkage2shank_spacer -->
+          <body name="linkage2shank_spacer" pos="0.0443749 0.0951623 0.0138" quat="0.382683 -0 0 0.92388">
+            <!-- Joint from main to linkage2shank_spacer -->
+            <joint axis="0 0 1" name="right_knee_wheel" type="hinge" class="STS3215"/>
+            <inertial pos="-0.0215117 -0.0534124 -0.0023366" mass="0.0178704" fullinertia="3.63192e-05 5.76818e-06 4.14784e-05 -1.30708e-05 -9.9663e-08 -2.08591e-07"/>
+            <!-- Part 624zz_bearing_3 -->
+            <geom type="mesh" class="visual" pos="0 0 -0.0025" quat="0 -0 0.707107 0.707107" mesh="624zz_bearing" material="624zz_bearing_material"/>
+            <geom type="mesh" class="collision" pos="0 0 -0.0025" quat="0 -0 0.707107 0.707107" mesh="624zz_bearing" material="624zz_bearing_material"/>
+            <!-- Part shank -->
+            <geom type="mesh" class="visual" pos="-0.0359121 0.0986677 -0.0125" quat="0.5 -0.5 -0.5 -0.5" mesh="shank" material="shank_material"/>
+            <geom type="mesh" class="collision" pos="-0.0359121 0.0986677 -0.0125" quat="0.5 -0.5 -0.5 -0.5" mesh="shank" material="shank_material"/>
+            <!-- Part foot_holder_1 -->
+            <geom type="mesh" class="visual" pos="-0.0359121 0.0986677 -0.0125" quat="0.5 -0.5 -0.5 -0.5" mesh="foot_holder_1" material="foot_holder_1_material"/>
+            <geom type="mesh" class="collision" pos="-0.0359121 0.0986677 -0.0125" quat="0.5 -0.5 -0.5 -0.5" mesh="foot_holder_1" material="foot_holder_1_material"/>
+            <!-- Part foot_ball -->
+            <geom type="mesh" class="visual" pos="-0.0359121 0.0986677 -0.0125" quat="0.5 -0.5 -0.5 -0.5" mesh="foot_ball" material="foot_ball_material"/>
+            <geom type="mesh" class="collision" pos="-0.0359121 0.0986677 -0.0125" quat="0.5 -0.5 -0.5 -0.5" mesh="foot_ball" material="foot_ball_material"/>
+            <!-- Part foot_holder_2 -->
+            <geom type="mesh" class="visual" pos="-0.0359121 0.0986677 -0.0125" quat="0.5 -0.5 -0.5 -0.5" mesh="foot_holder_2" material="foot_holder_2_material"/>
+            <geom type="mesh" class="collision" pos="-0.0359121 0.0986677 -0.0125" quat="0.5 -0.5 -0.5 -0.5" mesh="foot_holder_2" material="foot_holder_2_material"/>
+            <!-- Part linkage2shank_spacer -->
+            <geom type="mesh" class="visual" pos="-0.0359121 0.0986677 -0.0125" quat="0.5 -0.5 -0.5 -0.5" mesh="linkage2shank_spacer" material="linkage2shank_spacer_material"/>
+            <geom type="mesh" class="collision" pos="-0.0359121 0.0986677 -0.0125" quat="0.5 -0.5 -0.5 -0.5" mesh="linkage2shank_spacer" material="linkage2shank_spacer_material"/>
+            <!-- Frame closing_right_knee_linkage_wheel_1 -->
+            <site group="3" name="closing_right_knee_linkage_wheel_1" pos="0.0126187 0.0180213 0.0085" quat="1 0 -0 -0"/>
+            <!-- Frame closing_right_knee_linkage_wheel_1_z -->
+            <site group="3" name="closing_right_knee_linkage_wheel_1_z" pos="0.0126187 0.0180213 0.1085" quat="1 0 -0 -0"/>
+            <!-- Frame right_foot_contact -->
+            <site group="3" name="right_foot_contact" pos="-0.0359121 -0.109668 -0.0025" quat="0.5 -0.5 -0.5 -0.5"/>
+          </body>
+        </body>
+      </body>
+      <!-- Link ac2_2 -->
+      <body name="ac2_2" pos="-0.0555934 0.0351 -0.0228935" quat="0.653281 0.653281 -0.270598 0.270598">
+        <!-- Joint from torso_battery_platform to ac2_2 -->
+        <joint axis="0 0 1" name="left_hip_roll" type="hinge" range="-0.349065850399 0.191986217719" class="STS3215"/>
+        <joint name="backlash_joint" class="backlash" axis="0 0 1" type="hinge"/>
+        <inertial pos="-0.000580002 -0.0177983 -0.00073762" mass="0.058902" fullinertia="4.21229e-05 3.20764e-05 2.47337e-05 5.53785e-06 -6.3275e-08 -5.69905e-06"/>
+        <!-- Part support_hip_connector_2 -->
+        <geom type="mesh" class="visual" pos="0.0178898 -0.0461741 -0.0193483" quat="0.653281 -0.653281 0.270598 -0.270598" mesh="support_hip_connector" material="support_hip_connector_material"/>
+        <geom type="mesh" class="collision" pos="0.0178898 -0.0461741 -0.0193483" quat="0.653281 -0.653281 0.270598 -0.270598" mesh="support_hip_connector" material="support_hip_connector_material"/>
+        <!-- Part ac2_3 -->
+        <geom type="mesh" class="visual" pos="-0.00883883 0.00883883 0.0496517" quat="0.92388 0 0 -0.382683" mesh="ac2" material="ac2_material"/>
+        <geom type="mesh" class="collision" pos="-0.00883883 0.00883883 0.0496517" quat="0.92388 0 0 -0.382683" mesh="ac2" material="ac2_material"/>
+        <!-- Part m3x6_screw_13 -->
+        <geom type="mesh" class="visual" pos="-0.0207886 0.00388909 0.0187517" quat="0.92388 -0 0 -0.382683" mesh="m3x6_screw" material="m3x6_screw_material"/>
+        <geom type="mesh" class="collision" pos="-0.0207886 0.00388909 0.0187517" quat="0.92388 -0 0 -0.382683" mesh="m3x6_screw" material="m3x6_screw_material"/>
+        <!-- Part m3x6_screw_14 -->
+        <geom type="mesh" class="visual" pos="-0.0108891 0.00388909 0.0187517" quat="0.92388 -0 0 -0.382683" mesh="m3x6_screw" material="m3x6_screw_material"/>
+        <geom type="mesh" class="collision" pos="-0.0108891 0.00388909 0.0187517" quat="0.92388 -0 0 -0.382683" mesh="m3x6_screw" material="m3x6_screw_material"/>
+        <!-- Part m3x6_screw_15 -->
+        <geom type="mesh" class="visual" pos="0.0145309 -0.028037 -0.0143985" quat="0.270598 -0.270598 0.653281 -0.653281" mesh="m3x6_screw" material="m3x6_screw_material"/>
+        <geom type="mesh" class="collision" pos="0.0145309 -0.028037 -0.0143985" quat="0.270598 -0.270598 0.653281 -0.653281" mesh="m3x6_screw" material="m3x6_screw_material"/>
+        <!-- Part m3x6_screw_16 -->
+        <geom type="mesh" class="visual" pos="0.0194806 -0.0230872 -0.00739854" quat="0.270598 -0.270598 0.653281 -0.653281" mesh="m3x6_screw" material="m3x6_screw_material"/>
+        <geom type="mesh" class="collision" pos="0.0194806 -0.0230872 -0.00739854" quat="0.270598 -0.270598 0.653281 -0.653281" mesh="m3x6_screw" material="m3x6_screw_material"/>
+        <!-- Part m3x6_screw_17 -->
+        <geom type="mesh" class="visual" pos="0.0194806 -0.0230872 -0.0213985" quat="0.270598 -0.270598 0.653281 -0.653281" mesh="m3x6_screw" material="m3x6_screw_material"/>
+        <geom type="mesh" class="collision" pos="0.0194806 -0.0230872 -0.0213985" quat="0.270598 -0.270598 0.653281 -0.653281" mesh="m3x6_screw" material="m3x6_screw_material"/>
+        <!-- Part support_hip_pitch_mirrored -->
+        <geom type="mesh" class="visual" pos="-0.00707107 -0.0212132 -0.0193483" quat="0.270598 -0.270598 -0.653281 0.653281" mesh="support_hip_pitch_mirrored" material="support_hip_pitch_mirrored_material"/>
+        <geom type="mesh" class="collision" pos="-0.00707107 -0.0212132 -0.0193483" quat="0.270598 -0.270598 -0.653281 0.653281" mesh="support_hip_pitch_mirrored" material="support_hip_pitch_mirrored_material"/>
+        <!-- Part ac2_4 -->
+        <geom type="mesh" class="visual" pos="0.0289914 -0.0572756 -0.00684828" quat="0.653281 0.270598 0.653281 -0.270598" mesh="ac2" material="ac2_material"/>
+        <geom type="mesh" class="collision" pos="0.0289914 -0.0572756 -0.00684828" quat="0.653281 0.270598 0.653281 -0.270598" mesh="ac2" material="ac2_material"/>
+        <!-- Part ac1_4 -->
+        <geom type="mesh" class="visual" pos="-0.0125 0 0.0174" quat="0 1 0 0" mesh="ac1" material="ac1_material"/>
+        <geom type="mesh" class="collision" pos="-0.0125 0 0.0174" quat="0 1 0 0" mesh="ac1" material="ac1_material"/>
+        <!-- Part main_hip_pitch_mirrored -->
+        <geom type="mesh" class="visual" pos="-0.00707107 -0.0212132 -0.0193" quat="0.270598 -0.270598 -0.653281 0.653281" mesh="main_hip_pitch_mirrored" material="main_hip_pitch_mirrored_material"/>
+        <geom type="mesh" class="collision" pos="-0.00707107 -0.0212132 -0.0193" quat="0.270598 -0.270598 -0.653281 0.653281" mesh="main_hip_pitch_mirrored" material="main_hip_pitch_mirrored_material"/>
+        <!-- Part support_hip_roll_mirrored -->
+        <geom type="mesh" class="visual" pos="-0.00707107 -0.0212132 -0.0193483" quat="0.270598 -0.270598 -0.653281 0.653281" mesh="support_hip_roll_mirrored" material="support_hip_roll_mirrored_material"/>
+        <geom type="mesh" class="collision" pos="-0.00707107 -0.0212132 -0.0193483" quat="0.270598 -0.270598 -0.653281 0.653281" mesh="support_hip_roll_mirrored" material="support_hip_roll_mirrored_material"/>
+        <!-- Part ac1_5 -->
+        <geom type="mesh" class="visual" pos="-0.00268701 -0.0432749 -0.0193" quat="0.653281 -0.653281 -0.270598 0.270598" mesh="ac1" material="ac1_material"/>
+        <geom type="mesh" class="collision" pos="-0.00268701 -0.0432749 -0.0193" quat="0.653281 -0.653281 -0.270598 0.270598" mesh="ac1" material="ac1_material"/>
+        <!-- Part m3x6_screw_18 -->
+        <geom type="mesh" class="visual" pos="0.0244304 -0.0181375 -0.0143985" quat="0.270598 -0.270598 0.653281 -0.653281" mesh="m3x6_screw" material="m3x6_screw_material"/>
+        <geom type="mesh" class="collision" pos="0.0244304 -0.0181375 -0.0143985" quat="0.270598 -0.270598 0.653281 -0.653281" mesh="m3x6_screw" material="m3x6_screw_material"/>
+        <!-- Part m3x6_screw_19 -->
+        <geom type="mesh" class="visual" pos="-0.0108891 0.0137886 0.0187517" quat="0.92388 -0 0 -0.382683" mesh="m3x6_screw" material="m3x6_screw_material"/>
+        <geom type="mesh" class="collision" pos="-0.0108891 0.0137886 0.0187517" quat="0.92388 -0 0 -0.382683" mesh="m3x6_screw" material="m3x6_screw_material"/>
+        <!-- Part main_hip_roll_2 -->
+        <geom type="mesh" class="visual" pos="-0.0212132 -0.00707107 -0.0193" quat="0.653281 -0.653281 0.270598 -0.270598" mesh="main_hip_roll" material="main_hip_roll_material"/>
+        <geom type="mesh" class="collision" pos="-0.0212132 -0.00707107 -0.0193" quat="0.653281 -0.653281 0.270598 -0.270598" mesh="main_hip_roll" material="main_hip_roll_material"/>
+        <!-- Part m3x6_screw_20 -->
+        <geom type="mesh" class="visual" pos="-0.0207886 0.0137886 0.0187517" quat="0.92388 -0 0 -0.382683" mesh="m3x6_screw" material="m3x6_screw_material"/>
+        <geom type="mesh" class="collision" pos="-0.0207886 0.0137886 0.0187517" quat="0.92388 -0 0 -0.382683" mesh="m3x6_screw" material="m3x6_screw_material"/>
+        <!-- Link main_2 -->
+        <body name="main_2" pos="-0.00615183 -0.0221324 -0.0193" quat="0.653281 -0.653281 -0.270598 0.270598">
+          <!-- Joint from ac2_2 to main_2 -->
+          <joint axis="0 0 1" name="left_hip_pitch" type="hinge" range="-1.535889741755 0.366519142919" class="STS3215"/>
+          <joint name="backlash_joint" class="backlash" axis="0 0 1" type="hinge"/>
+          <inertial pos="-0.0167025 0.00612383 0.0160097" mass="0.12335" fullinertia="0.000147181 0.000179527 5.47522e-05 1.39369e-05 9.8077e-08 -3.5638e-08"/>
+          <!-- Part knee_pitch_thigh_2 -->
+          <geom type="mesh" class="visual" pos="-0 0 0.0307" quat="0.707107 -0 0.707107 0" mesh="knee_pitch_thigh" material="knee_pitch_thigh_material"/>
+          <geom type="mesh" class="collision" pos="-0 0 0.0307" quat="0.707107 -0 0.707107 0" mesh="knee_pitch_thigh" material="knee_pitch_thigh_material"/>
+          <!-- Part thigh_connector_2 -->
+          <geom type="mesh" class="visual" pos="-0 0 0.0307" quat="0.707107 -0 0.707107 0" mesh="thigh_connector" material="thigh_connector_material"/>
+          <geom type="mesh" class="collision" pos="-0 0 0.0307" quat="0.707107 -0 0.707107 0" mesh="thigh_connector" material="thigh_connector_material"/>
+          <!-- Part hip2shank_spacer_2 -->
+          <geom type="mesh" class="visual" pos="0 0 0.0101" quat="0.707107 -0 0.707107 0" mesh="hip2shank_spacer" material="hip2shank_spacer_material"/>
+          <geom type="mesh" class="collision" pos="0 0 0.0101" quat="0.707107 -0 0.707107 0" mesh="hip2shank_spacer" material="hip2shank_spacer_material"/>
+          <!-- Part knee2shank_spacer_2 -->
+          <geom type="mesh" class="visual" pos="-0 0 0.0419" quat="0.707107 -0 0.707107 0" mesh="knee2shank_spacer" material="knee2shank_spacer_material"/>
+          <geom type="mesh" class="collision" pos="-0 0 0.0419" quat="0.707107 -0 0.707107 0" mesh="knee2shank_spacer" material="knee2shank_spacer_material"/>
+          <!-- Part main_5 -->
+          <geom type="mesh" class="visual" pos="-0.0117462 0.00427525 0.0494" quat="0 -0.984808 0.173648 0" mesh="main" material="main_material"/>
+          <geom type="mesh" class="collision" pos="-0.0117462 0.00427525 0.0494" quat="0 -0.984808 0.173648 0" mesh="main" material="main_material"/>
+          <!-- Part hip_pitch_thigh_2 -->
+          <geom type="mesh" class="visual" pos="-0 0 0.0307" quat="0.707107 -0 0.707107 0" mesh="hip_pitch_thigh" material="hip_pitch_thigh_material"/>
+          <geom type="mesh" class="collision" pos="-0 0 0.0307" quat="0.707107 -0 0.707107 0" mesh="hip_pitch_thigh" material="hip_pitch_thigh_material"/>
+          <!-- Part main_6 -->
+          <geom type="mesh" class="visual" pos="-0.0117462 0.00427525 -0.0174" quat="0.984808 0 0 -0.173648" mesh="main" material="main_material"/>
+          <geom type="mesh" class="collision" pos="-0.0117462 0.00427525 -0.0174" quat="0.984808 0 0 -0.173648" mesh="main" material="main_material"/>
+          <!-- Link knee_arm_2 -->
+          <body name="knee_arm_2" pos="-0 -0 0.032" quat="0.382683 -0 0 -0.92388">
+            <!-- Joint from main_2 to knee_arm_2 -->
+            <joint axis="0 0 1" name="left_knee_pitch" type="hinge" range="-0.366519142919 1.919862177194" class="STS3215"/>
+            <joint name="backlash_joint" class="backlash" axis="0 0 1" type="hinge"/>
+            <inertial pos="-0.00089323 0.000157501 -0.00107273" mass="0.00972669" fullinertia="2.79547e-07 4.07561e-07 5.82096e-07 2.3297e-08 -1.6744e-08 2.953e-09"/>
+            <!-- Part knee_arm_2 -->
+            <geom type="mesh" class="visual" pos="-0 0 0.0247" quat="0.270598 -0.653281 0.270598 0.653281" mesh="knee_arm" material="knee_arm_material"/>
+            <geom type="mesh" class="collision" pos="-0 0 0.0247" quat="0.270598 -0.653281 0.270598 0.653281" mesh="knee_arm" material="knee_arm_material"/>
+            <!-- Part m3x6_screw_21 -->
+            <geom type="mesh" class="visual" pos="-0.00388909 0.0207886 0.014" quat="0 -0.92388 0.382683 -0" mesh="m3x6_screw" material="m3x6_screw_material"/>
+            <geom type="mesh" class="collision" pos="-0.00388909 0.0207886 0.014" quat="0 -0.92388 0.382683 -0" mesh="m3x6_screw" material="m3x6_screw_material"/>
+            <!-- Part ac1_6 -->
+            <geom type="mesh" class="visual" pos="-0.0125 0 0.0174" quat="0 1 0 0" mesh="ac1" material="ac1_material"/>
+            <geom type="mesh" class="collision" pos="-0.0125 0 0.0174" quat="0 1 0 0" mesh="ac1" material="ac1_material"/>
+            <!-- Part m3x6_screw_22 -->
+            <geom type="mesh" class="visual" pos="-0.0137886 0.0207886 0.014" quat="0 -0.92388 0.382683 -0" mesh="m3x6_screw" material="m3x6_screw_material"/>
+            <geom type="mesh" class="collision" pos="-0.0137886 0.0207886 0.014" quat="0 -0.92388 0.382683 -0" mesh="m3x6_screw" material="m3x6_screw_material"/>
+            <!-- Part m3x6_screw_23 -->
+            <geom type="mesh" class="visual" pos="-0.00388909 0.0108891 0.014" quat="0 -0.92388 0.382683 -0" mesh="m3x6_screw" material="m3x6_screw_material"/>
+            <geom type="mesh" class="collision" pos="-0.00388909 0.0108891 0.014" quat="0 -0.92388 0.382683 -0" mesh="m3x6_screw" material="m3x6_screw_material"/>
+            <!-- Part m3x6_screw_24 -->
+            <geom type="mesh" class="visual" pos="-0.0137886 0.0108891 0.014" quat="0 -0.92388 0.382683 -0" mesh="m3x6_screw" material="m3x6_screw_material"/>
+            <geom type="mesh" class="collision" pos="-0.0137886 0.0108891 0.014" quat="0 -0.92388 0.382683 -0" mesh="m3x6_screw" material="m3x6_screw_material"/>
+            <!-- Link parallel_linkage_2 -->
+            <body name="parallel_linkage_2" pos="-0.0216658 0.00382026 -0.0047" quat="0.382683 0 -0 -0.92388">
+              <!-- Joint from knee_arm_2 to parallel_linkage_2 -->
+              <joint axis="0 0 1" name="left_knee2linkage_wheel" type="hinge" class="STS3215"/>
+              <inertial pos="0.0179561 0.0493339 -0.0025" mass="0.00925" fullinertia="1.91281e-05 2.65239e-06 2.17437e-05 -6.9124e-06 0 0"/>
+              <!-- Part 624zz_bearing_4 -->
+              <geom type="mesh" class="visual" pos="0 0 -0.0025" quat="0.5 -0.5 -0.5 0.5" mesh="624zz_bearing" material="624zz_bearing_material"/>
+              <geom type="mesh" class="collision" pos="0 0 -0.0025" quat="0.5 -0.5 -0.5 0.5" mesh="624zz_bearing" material="624zz_bearing_material"/>
+              <!-- Part 624zz_bearing_5 -->
+              <geom type="mesh" class="visual" pos="0.0359121 0.0986677 -0.0025" quat="0.5 -0.5 -0.5 0.5" mesh="624zz_bearing" material="624zz_bearing_material"/>
+              <geom type="mesh" class="collision" pos="0.0359121 0.0986677 -0.0025" quat="0.5 -0.5 -0.5 0.5" mesh="624zz_bearing" material="624zz_bearing_material"/>
+              <!-- Part parallel_linkage_2 -->
+              <geom type="mesh" class="visual" pos="-0.0126187 0.0180213 0.021" quat="0.5 0.5 0.5 -0.5" mesh="parallel_linkage" material="parallel_linkage_material"/>
+              <geom type="mesh" class="collision" pos="-0.0126187 0.0180213 0.021" quat="0.5 0.5 0.5 -0.5" mesh="parallel_linkage" material="parallel_linkage_material"/>
+              <!-- Frame closing_left_knee_linkage_wheel_1 -->
+              <site group="3" name="closing_left_knee_linkage_wheel_1" pos="0.0359121 0.0986677 -0.005" quat="0 1 0 0"/>
+              <!-- Frame closing_left_knee_linkage_wheel_1_z -->
+              <site group="3" name="closing_left_knee_linkage_wheel_1_z" pos="0.0359121 0.0986677 -0.105" quat="0 1 0 0"/>
+            </body>
+          </body>
+          <!-- Link linkage2shank_spacer_2 -->
+          <body name="linkage2shank_spacer_2" pos="-0.0986677 0.0359121 0.0138" quat="0.707107 0 0 0.707107">
+            <!-- Joint from main_2 to linkage2shank_spacer_2 -->
+            <joint axis="0 0 1" name="left_knee_wheel" type="hinge" class="STS3215"/>
+            <inertial pos="-0.0215117 0.0534124 -0.0023366" mass="0.0178704" fullinertia="3.63192e-05 5.76818e-06 4.14784e-05 1.30708e-05 -9.966e-08 2.08586e-07"/>
+            <!-- Part foot_holder_2_2 -->
+            <geom type="mesh" class="visual" pos="-0.0359121 -0.0986677 0.0075" quat="0.5 0.5 0.5 -0.5" mesh="foot_holder_2" material="foot_holder_2_material"/>
+            <geom type="mesh" class="collision" pos="-0.0359121 -0.0986677 0.0075" quat="0.5 0.5 0.5 -0.5" mesh="foot_holder_2" material="foot_holder_2_material"/>
+            <!-- Part foot_ball_2 -->
+            <geom type="mesh" class="visual" pos="-0.0359121 -0.0986677 0.0075" quat="0.5 0.5 0.5 -0.5" mesh="foot_ball" material="foot_ball_material"/>
+            <geom type="mesh" class="collision" pos="-0.0359121 -0.0986677 0.0075" quat="0.5 0.5 0.5 -0.5" mesh="foot_ball" material="foot_ball_material"/>
+            <!-- Part linkage2shank_spacer_2 -->
+            <geom type="mesh" class="visual" pos="-0.0359121 -0.0986677 0.021" quat="0.5 0.5 0.5 -0.5" mesh="linkage2shank_spacer" material="linkage2shank_spacer_material"/>
+            <geom type="mesh" class="collision" pos="-0.0359121 -0.0986677 0.021" quat="0.5 0.5 0.5 -0.5" mesh="linkage2shank_spacer" material="linkage2shank_spacer_material"/>
+            <!-- Part 624zz_bearing_6 -->
+            <geom type="mesh" class="visual" pos="0 -0 -0.0025" quat="0.5 -0.5 0.5 -0.5" mesh="624zz_bearing" material="624zz_bearing_material"/>
+            <geom type="mesh" class="collision" pos="0 -0 -0.0025" quat="0.5 -0.5 0.5 -0.5" mesh="624zz_bearing" material="624zz_bearing_material"/>
+            <!-- Part shank_2 -->
+            <geom type="mesh" class="visual" pos="-0.0359121 -0.0986677 0.0075" quat="0.5 0.5 0.5 -0.5" mesh="shank" material="shank_material"/>
+            <geom type="mesh" class="collision" pos="-0.0359121 -0.0986677 0.0075" quat="0.5 0.5 0.5 -0.5" mesh="shank" material="shank_material"/>
+            <!-- Part foot_holder_1_2 -->
+            <geom type="mesh" class="visual" pos="-0.0359121 -0.0986677 0.0075" quat="0.5 0.5 0.5 -0.5" mesh="foot_holder_1" material="foot_holder_1_material"/>
+            <geom type="mesh" class="collision" pos="-0.0359121 -0.0986677 0.0075" quat="0.5 0.5 0.5 -0.5" mesh="foot_holder_1" material="foot_holder_1_material"/>
+            <!-- Frame closing_left_knee_linkage_wheel_2 -->
+            <site group="3" name="closing_left_knee_linkage_wheel_2" pos="0.0126187 -0.0180213 0.0085" quat="0 1 0 0"/>
+            <!-- Frame closing_left_knee_linkage_wheel_2_z -->
+            <site group="3" name="closing_left_knee_linkage_wheel_2_z" pos="0.0126187 -0.0180213 -0.0915" quat="0 1 0 0"/>
+            <!-- Frame left_foot_contact -->
+            <site group="3" name="left_foot_contact" pos="-0.0359121 0.109668 -0.0025" quat="0.5 0.5 0.5 -0.5"/>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <asset>
+    <mesh file="torso_front_bridge.stl"/>
+    <mesh file="torso_vertical_bridge.stl"/>
+    <mesh file="torso_vertical_handle_bridge.stl"/>
+    <mesh file="main.stl"/>
+    <mesh file="1500mah_lipo.stl"/>
+    <mesh file="torso_handle.stl"/>
+    <mesh file="torso_electronics.stl"/>
+    <mesh file="torso_battery_platform.stl"/>
+    <mesh file="m3x6_screw.stl"/>
+    <mesh file="support_hip_roll.stl"/>
+    <mesh file="ac2.stl"/>
+    <mesh file="main_hip_roll.stl"/>
+    <mesh file="ac1.stl"/>
+    <mesh file="support_hip_connector.stl"/>
+    <mesh file="support_hip_pitch.stl"/>
+    <mesh file="main_hip_pitch.stl"/>
+    <mesh file="thigh_connector.stl"/>
+    <mesh file="hip_pitch_thigh.stl"/>
+    <mesh file="knee2shank_spacer.stl"/>
+    <mesh file="knee_pitch_thigh.stl"/>
+    <mesh file="hip2shank_spacer.stl"/>
+    <mesh file="knee_arm.stl"/>
+    <mesh file="parallel_linkage.stl"/>
+    <mesh file="624zz_bearing.stl"/>
+    <mesh file="shank.stl"/>
+    <mesh file="foot_holder_1.stl"/>
+    <mesh file="foot_ball.stl"/>
+    <mesh file="foot_holder_2.stl"/>
+    <mesh file="linkage2shank_spacer.stl"/>
+    <mesh file="support_hip_pitch_mirrored.stl"/>
+    <mesh file="main_hip_pitch_mirrored.stl"/>
+    <mesh file="support_hip_roll_mirrored.stl"/>
+    <material name="torso_front_bridge_material" rgba="0.917647 0.917647 0.917647 1"/>
+    <material name="torso_vertical_bridge_material" rgba="0.972549 0.529412 0.00392157 1"/>
+    <material name="torso_vertical_handle_bridge_material" rgba="0.972549 0.529412 0.00392157 1"/>
+    <material name="main_material" rgba="0.247059 0.247059 0.247059 1"/>
+    <material name="1500mah_lipo_material" rgba="0.2 0.337255 0.490196 1"/>
+    <material name="torso_handle_material" rgba="0.164706 0.184314 0.211765 1"/>
+    <material name="torso_electronics_material" rgba="0.211765 0.235294 0.270588 1"/>
+    <material name="torso_battery_platform_material" rgba="0.211765 0.235294 0.270588 1"/>
+    <material name="m3x6_screw_material" rgba="0.498039 0.498039 0.498039 1"/>
+    <material name="support_hip_roll_material" rgba="0.972549 0.529412 0.00392157 1"/>
+    <material name="ac2_material" rgba="0.960784 0.960784 0.964706 1"/>
+    <material name="main_hip_roll_material" rgba="0.211765 0.235294 0.270588 1"/>
+    <material name="ac1_material" rgba="0.960784 0.960784 0.964706 1"/>
+    <material name="support_hip_connector_material" rgba="0.972549 0.529412 0.00392157 1"/>
+    <material name="support_hip_pitch_material" rgba="0.972549 0.529412 0.00392157 1"/>
+    <material name="main_hip_pitch_material" rgba="0.972549 0.529412 0.00392157 1"/>
+    <material name="thigh_connector_material" rgba="0.211765 0.235294 0.270588 1"/>
+    <material name="hip_pitch_thigh_material" rgba="0.917647 0.917647 0.917647 1"/>
+    <material name="knee2shank_spacer_material" rgba="0.972549 0.529412 0.00392157 1"/>
+    <material name="knee_pitch_thigh_material" rgba="0.917647 0.917647 0.917647 1"/>
+    <material name="hip2shank_spacer_material" rgba="0.972549 0.529412 0.00392157 1"/>
+    <material name="knee_arm_material" rgba="0.972549 0.529412 0.00392157 1"/>
+    <material name="parallel_linkage_material" rgba="0.34902 0.376471 0.4 1"/>
+    <material name="624zz_bearing_material" rgba="0.647059 0.647059 0.647059 1"/>
+    <material name="shank_material" rgba="0.803922 0.827451 0.858824 1"/>
+    <material name="foot_holder_1_material" rgba="0.262745 0.290196 0.329412 1"/>
+    <material name="foot_ball_material" rgba="0.137255 0.152941 0.180392 1"/>
+    <material name="foot_holder_2_material" rgba="0.262745 0.290196 0.329412 1"/>
+    <material name="linkage2shank_spacer_material" rgba="0.972549 0.529412 0.00392157 1"/>
+    <material name="support_hip_pitch_mirrored_material" rgba="0.972549 0.529412 0.00392157 1"/>
+    <material name="main_hip_pitch_mirrored_material" rgba="0.972549 0.529412 0.00392157 1"/>
+    <material name="support_hip_roll_mirrored_material" rgba="0.972549 0.529412 0.00392157 1"/>
+  </asset>
+  <actuator>
+    <position class="STS3215" name="right_hip_roll" joint="right_hip_roll" forcerange="-2.94 2.94" inheritrange="1"/>
+    <position class="STS3215" name="right_hip_pitch" joint="right_hip_pitch" forcerange="-2.94 2.94" inheritrange="1"/>
+    <position class="STS3215" name="right_knee_pitch" joint="right_knee_pitch" forcerange="-2.94 2.94" inheritrange="1"/>
+    <position class="STS3215" name="left_hip_roll" joint="left_hip_roll" forcerange="-2.94 2.94" inheritrange="1"/>
+    <position class="STS3215" name="left_hip_pitch" joint="left_hip_pitch" forcerange="-2.94 2.94" inheritrange="1"/>
+    <position class="STS3215" name="left_knee_pitch" joint="left_knee_pitch" forcerange="-2.94 2.94" inheritrange="1"/>
+  </actuator>
+  <equality>
+    <connect site1="closing_right_knee_linkage_wheel_1" site2="closing_right_knee_linkage_wheel_2" solref="0.004 1" solimp="0.99 0.999 0.001"/>
+    <connect site1="closing_right_knee_linkage_wheel_1_z" site2="closing_right_knee_linkage_wheel_2_z" solref="0.004 1" solimp="0.99 0.999 0.001"/>
+    <connect site1="closing_left_knee_linkage_wheel_1" site2="closing_left_knee_linkage_wheel_2" solref="0.004 1" solimp="0.99 0.999 0.001"/>
+    <connect site1="closing_left_knee_linkage_wheel_1_z" site2="closing_left_knee_linkage_wheel_2_z" solref="0.004 1" solimp="0.99 0.999 0.001"/>
+  </equality>
+</mujoco>

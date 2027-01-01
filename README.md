@@ -64,10 +64,6 @@ Add this:
 ```
 <joint name="backlash_joint" class="backlash" axis="0 0 1" type="hinge"/>
 ```
-- Inside `<actuator>` declaration, add ctrlrange and maybe forcerange
-```
-<position class="STS3215" name="actuator" joint="actuator" forcerange="-3.35 3.35" ctrlrange="-3.14159 3.14159"/>
-```
 - Add this to stop contact between the base plate and pendulum. Place above the `<actuator>` declaration, make sure the body names are accurate.
 ```
 <contact>

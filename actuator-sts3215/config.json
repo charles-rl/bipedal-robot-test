@@ -1,0 +1,29 @@
+{
+  "url": "https://cad.onshape.com/documents/941940523a332ceda5d9c463/w/ecc6b57ee73fdd5d98f41717/e/87c89276e9f7257beb68794b",
+  "output_format": "mujoco",
+  "output_filename": "bipedal_robot",
+  "assets_directory": "assets",
+  "robot_name": "Bipedal Robot",
+  "draw_frames": false,
+  "joint_properties": {
+        "default": {
+            "actuated": true,
+            "class": "STS3215",
+            "type": "position",
+            "forcerange": 2.94,
+            "ctrlrange": 3.14159
+        },
+        "right_knee2linkage_wheel": {
+            "actuated": false
+        },
+        "left_knee2linkage_wheel": {
+            "actuated": false
+        },
+        "right_knee_wheel": {
+            "actuated": false
+        },
+        "left_knee_wheel": {
+            "actuated": false
+        }
+    }
+}
