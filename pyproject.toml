@@ -5,6 +5,23 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
+    "gymnasium>=1.4.0",
     "mujoco>=4.2.0",
     "onshape-to-robot>=1.11.1",
+    "fast-td3",
+    "tensordict",
+    "tyro",
+    "tqdm",
+    "loguru",
+    "wandb",
+    "torch",
 ]
+
+[tool.uv.sources]
+fast-td3 = { path = "third_party/FastTD3", editable = true }
+torch = { index = "pytorch-cu128" }
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true

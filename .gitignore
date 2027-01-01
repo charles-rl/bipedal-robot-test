@@ -2,3 +2,5 @@
 .env
 __pycache__/
 MUJOCO_LOG.TXT
+models/
+*.egg-info/
