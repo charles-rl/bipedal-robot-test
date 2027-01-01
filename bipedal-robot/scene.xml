@@ -23,4 +23,10 @@
         <geom name="floor" size="0 0 0.05" pos="0 0 0" type="plane" material="groundplane"
               condim="4" friction="0.55 0.01 0.002" solref="0.004 1" solimp="0.9 0.95 0.001"/>
     </worldbody>
+
+    <sensor>
+        <gyro name="imu_gyro" site="imu"/>
+        <accelerometer name="imu_accel" site="imu"/>
+        <framequat name="imu_quat" objtype="site" objname="imu"/>
+    </sensor>
 </mujoco>

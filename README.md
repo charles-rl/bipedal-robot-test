@@ -76,14 +76,22 @@ Add this:
 ```
 <joint axis="0 0 1" name="right_knee2linkage_wheel" type="hinge" class="passive_linkage"/>
 ```
-- Replace the `class="collision"` to use the new `silicone_foot` class. **Only apply to `<geom`**.
+- Replace the `class="collision"` to use the new `silicone_foot` class. **Only apply to `<geom`**. Also, add a name to it whether it is *right* or *left*.
 ```
-<geom type="mesh" class="silicone_foot" pos="-0.0359121 0.0986677 -0.0125" quat="0.5 -0.5 -0.5 -0.5" mesh="foot_ball" material="foot_ball_material"/>
+<geom name="left_foot_collision" type="mesh" class="silicone_foot" pos="-0.0359121 0.0986677 -0.0125" quat="0.5 -0.5 -0.5 -0.5" mesh="foot_ball" material="foot_ball_material"/>
 ```
 - Change the floor to be like this:
 ```
 <geom name="floor" size="0 0 0.05" pos="0 0 0" type="plane" material="groundplane"
               condim="4" friction="0.55 0.01 0.002" solref="0.004 1" solimp="0.9 0.95 0.001"/>
+```
+- Add IMU sensor right after `<worldbody` in `scene.xml`
+```
+<sensor>
+    <gyro name="imu_gyro" site="imu"/>
+    <accelerometer name="imu_accel" site="imu"/>
+    <framequat name="imu_quat" objtype="site" objname="imu"/>
+</sensor>
 ```
 - (Didn't do this) Add this to stop contact between the base plate and pendulum. Place above the `<actuator>` declaration, make sure the body names are accurate.
 ```
