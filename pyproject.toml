@@ -1,0 +1,10 @@
+[project]
+name = "bipedal-robot-test"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "mujoco>=4.2.0",
+    "onshape-to-robot>=1.11.1",
+]
