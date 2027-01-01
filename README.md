@@ -59,12 +59,33 @@ Add this:
         <!-- +/- 0.87° of backlash -->
         <joint damping="0.01" frictionloss="0" armature="0.01" limited="true" range="-0.015184364492350668 0.015184364492350668"/>
       </default>
+      <default class="passive_linkage">
+        <joint damping="0.001" frictionloss="0" armature="0.0001"/>
+      </default>
+      <default class="silicone_foot">
+        <geom group="3" condim="4" priority="1"
+              friction="0.9 0.03 0.008"
+              solref="0.012 1" solimp="0.85 0.95 0.002"/>
+      </default>
 ```
-- For every joint, add this line to introduce backlash:
+- For every joint, add this line to introduce backlash, change the `name` for every joint:
 ```
 <joint name="backlash_joint" class="backlash" axis="0 0 1" type="hinge"/>
 ```
-- Add this to stop contact between the base plate and pendulum. Place above the `<actuator>` declaration, make sure the body names are accurate.
+- Add each `_wheel` or free rotating joint with the new class `passive_linkage`:
+```
+<joint axis="0 0 1" name="right_knee2linkage_wheel" type="hinge" class="passive_linkage"/>
+```
+- Replace the `class="collision"` to use the new `silicone_foot` class. **Only apply to `<geom`**.
+```
+<geom type="mesh" class="silicone_foot" pos="-0.0359121 0.0986677 -0.0125" quat="0.5 -0.5 -0.5 -0.5" mesh="foot_ball" material="foot_ball_material"/>
+```
+- Change the floor to be like this:
+```
+<geom name="floor" size="0 0 0.05" pos="0 0 0" type="plane" material="groundplane"
+              condim="4" friction="0.55 0.01 0.002" solref="0.004 1" solimp="0.9 0.95 0.001"/>
+```
+- (Didn't do this) Add this to stop contact between the base plate and pendulum. Place above the `<actuator>` declaration, make sure the body names are accurate.
 ```
 <contact>
     <exclude body1="pendulum" body2="bottom_base_plate"/>
