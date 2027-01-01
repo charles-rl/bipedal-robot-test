@@ -10,7 +10,7 @@ uv sync                                   # installs torch (cu128), fast-td3, wa
 nvidia-smi --query-gpu=index,name,memory.used --format=csv   # check GPU availability
 ```
 
-- GPU with enough free VRAM (GPU 2 is the default; VRAM capped at 50 % of total).
+- GPU with enough free VRAM (GPU 0 is the default `--device-rank`; VRAM capped at 50 % of total).
 - `ffmpeg` on `PATH` for rollout videos (`sudo apt install ffmpeg` if missing).
 - wandb auth: create a `.env` in the repo root (gitignored), or export `WANDB_API_KEY`:
 
@@ -25,7 +25,7 @@ nvidia-smi --query-gpu=index,name,memory.used --format=csv   # check GPU availab
 
 ```bash
 uv run python scripts/train_rl.py \
-  --total-timesteps 200 --num-envs 16 --device-rank 2 \
+  --total-timesteps 200 --num-envs 16 --device-rank 0 \
   --eval-interval 100 --render-interval 100 --render-max-frames 20 \
   --save-interval 100 --exp-name smoke
 ```
@@ -44,7 +44,7 @@ Defaults (all overridable as `--flag value`; see `uv run python scripts/train_rl
 | Area | Settings |
 |---|---|
 | Env | `--env-name BipedalStand-v0`, `--num-envs 128` (CPU MuJoCo, stepped sequentially), `--xml-path bipedal-robot/scene.xml` |
-| Device | `--device-rank 2`, `--max-vram-fraction 0.5` (47.5 GiB cap on a 95 GiB card) |
+| Device | `--device-rank 0`, `--max-vram-fraction 0.5` (47.5 GiB cap on a 95 GiB card) |
 | Algorithm | FastTD3 + SimbaV2: `--batch-size 8192`, `--num-updates 2`, `--policy-frequency 2`, `--gamma 0.99`, `--tau 0.1`, `--use-cdq`, `--obs-normalization`, `--amp` bf16, `--compile` reduce-overhead |
 | Networks | `--critic-hidden-dim 512 --critic-num-blocks 2`, `--actor-hidden-dim 256 --actor-num-blocks 1`, `--num-atoms 101`, `--v-min -250 --v-max 250` |
 | LR | `3e-4 -> 3e-5` cosine for actor and critic, `--weight-decay 0.0` |
@@ -56,8 +56,8 @@ Defaults (all overridable as `--flag value`; see `uv run python scripts/train_rl
 Common overrides:
 
 ```bash
-# longer run on GPU 3, different seed, no wandb
-uv run python scripts/train_rl.py --total-timesteps 1000000 --device-rank 3 --seed 2 --no-use-wandb
+# longer run on GPU 2, different seed, no wandb
+uv run python scripts/train_rl.py --total-timesteps 1000000 --device-rank 2 --seed 2 --no-use-wandb
 
 # disable compile (if torch.compile/dynamo issues) or AMP
 uv run python scripts/train_rl.py --no-compile --no-amp
