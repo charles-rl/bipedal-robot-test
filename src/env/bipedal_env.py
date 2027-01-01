@@ -132,7 +132,7 @@ class BipedalEnv(gymnasium.Env):
         # Joint soft-limit penalty settings
         self.soft_limit_factor = 0.9
         self.joint_limit_weight = 1.0
-        
+
         # Control timestep (dt = 0.0005 * 10 = 0.005 s at 200 Hz)
         self.dt = float(self.model.opt.timestep * self.FRAME_SKIP)
 
@@ -594,7 +594,7 @@ class BipedalEnv(gymnasium.Env):
         )
 
         # Velocity, torque, and collision penalties (signs are baked into reward_weights)
-        r_lin_vel_z = self.reward_weights["lin_vel_z"] * float(np.square(lin_vel_body[2]))
+        r_lin_vel_z = self.reward_weights["lin_vel_z"] * float(np.square(base_lin_vel_world[2]))
         r_ang_vel_xy = self.reward_weights["ang_vel_xy"] * float(np.sum(np.square(base_ang_vel_body[:2])))
         r_torques = self.reward_weights["torques"] * float(np.sum(np.square(tau_actuator)))
         r_collision = self.reward_weights["collision"] * float(info["n_collisions"])

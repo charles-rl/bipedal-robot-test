@@ -390,6 +390,11 @@
       </body>
     </body>
   </worldbody>
+  <!-- Exclude adjacent/closed-loop linkage bodies that touch at the knee hinge axis -->
+  <contact>
+    <exclude body1="parallel_linkage" body2="linkage2shank_spacer"/>
+    <exclude body1="parallel_linkage_2" body2="linkage2shank_spacer_2"/>
+  </contact>
   <asset>
     <mesh file="torso_front_bridge.stl"/>
     <mesh file="torso_vertical_bridge.stl"/>
