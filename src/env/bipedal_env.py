@@ -117,6 +117,8 @@ class BipedalEnv(gymnasium.Env):
 
         self.viewer = None
         self.renderer = None
+        self.render_width = 640
+        self.render_height = 480
         self.track_cam = mujoco.MjvCamera()
         self._configure_tracking_camera(self.track_cam)
 
@@ -646,7 +648,9 @@ class BipedalEnv(gymnasium.Env):
                 self.viewer.sync()
         elif self.render_mode == "rgb_array":
             if self.renderer is None:
-                self.renderer = mujoco.Renderer(self.model, height=480, width=640)
+                self.renderer = mujoco.Renderer(
+                    self.model, height=self.render_height, width=self.render_width
+                )
 
             self.renderer.update_scene(self.data, camera=self.track_cam)
             return self.renderer.render()

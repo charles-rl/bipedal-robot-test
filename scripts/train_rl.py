@@ -7,15 +7,19 @@ Defaults:
 - GPU 2 (override with --device_rank / CUDA_VISIBLE_DEVICES)
 - 128 CPU MuJoCo envs stepped sequentially, transitions moved to GPU
 - FastTD3 + SimbaV2 hyperparameters from the FastTD3 README for humanoid tasks
+- Logs metrics + small rollout videos to wandb (WANDB_API_KEY from env or .env)
+- Checkpoints are local only: models/<run>_latest.pt and models/<run>_best.pt
+  (best = highest eval_avg_return; never uploaded to wandb)
 """
 
 from __future__ import annotations
 
-import dataclasses
 import math
 import os
 import random
+import subprocess
 import sys
+import tempfile
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -51,6 +55,21 @@ from src.env.fasttd3_venv import FastTD3BipedalVecEnv  # noqa: E402
 torch.set_float32_matmul_precision("high")
 
 
+def _load_env_file(path: Path) -> None:
+    """Load simple KEY=VALUE lines from .env into os.environ (does not override existing vars)."""
+    if not path.is_file():
+        return
+    for raw in path.read_text().splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        key = key.strip()
+        value = value.strip().strip('"').strip("'")
+        if key and value and key not in os.environ:
+            os.environ[key] = value
+
+
 @dataclass
 class Args:
     # ---- experiment ----
@@ -68,10 +87,14 @@ class Args:
     """CUDA device index to use (default: GPU 2)"""
     project: str = "FastTD3-Bipedal"
     """wandb project name"""
-    use_wandb: bool = False
-    """log metrics to wandb"""
+    wandb_entity: str | None = None
+    """wandb entity (username or team); None uses the API key's default entity"""
+    use_wandb: bool = True
+    """log metrics/media to wandb (API key read from WANDB_API_KEY or .env)"""
     checkpoint_path: str | None = None
     """path to a checkpoint to resume from"""
+    models_dir: str = "models"
+    """local directory for best/latest checkpoints (never uploaded to wandb)"""
     xml_path: str = str(ROOT / "bipedal-robot" / "scene.xml")
     """path to the MuJoCo scene XML"""
 
@@ -82,10 +105,18 @@ class Args:
     """number of evaluation environments"""
     eval_interval: int = 5000
     """evaluate every N steps (0 disables)"""
-    render_interval: int = 0
-    """render video every N steps (0 disables; needs wandb)"""
+    render_interval: int = 5000
+    """render and upload a short evaluation rollout video every N steps (0 disables)"""
+    render_fps: int = 30
+    """fps of the uploaded rollout video"""
+    render_max_frames: int = 150
+    """maximum frames per uploaded video (keeps wandb media small)"""
+    render_width: int = 320
+    """video frame width"""
+    render_height: int = 240
+    """video frame height"""
     save_interval: int = 5000
-    """save checkpoint every N steps (0 disables)"""
+    """refresh the local latest checkpoint every N steps (0 disables)"""
     max_vram_fraction: float = 0.5
     """cap process VRAM usage to this fraction of total GPU memory"""
     empty_cache_interval: int = 0
@@ -179,12 +210,24 @@ def main() -> None:
     args = get_args()
     print(args)
 
+    wandb: Any = None
     if args.use_wandb:
-        import wandb
+        import wandb as _wandb
 
+        wandb = _wandb
+        _load_env_file(ROOT / ".env")
+        api_key = os.environ.get("WANDB_API_KEY")
+        if not api_key:
+            print(
+                "WARNING: WANDB_API_KEY not set (env or .env); attempting existing wandb login"
+            )
         run_name = f"{args.env_name}__{args.exp_name}__{args.seed}"
         wandb.init(
-            project=args.project, name=run_name, config=vars(args), save_code=True
+            project=args.project,
+            entity=args.wandb_entity,
+            name=run_name,
+            config=vars(args),
+            save_code=True,
         )
 
     random.seed(args.seed)
@@ -384,6 +427,50 @@ def main() -> None:
             obs = next_obs
         return episode_returns.mean().item(), episode_lengths.mean().item()
 
+    def render_eval_video(step: int):
+        """Roll out the deterministic policy in one rendered env and return an mp4 path."""
+        from src.env.bipedal_env import BipedalEnv
+
+        render_env = BipedalEnv(render_mode="rgb_array", xml_path=args.xml_path)
+        render_env.render_width = args.render_width
+        render_env.render_height = args.render_height
+        try:
+            obs, _ = render_env.reset(seed=args.seed + 12345)
+            stride = max(1, render_env.MAX_EPISODE_STEPS // args.render_max_frames)
+            frames = []
+            for t in range(render_env.MAX_EPISODE_STEPS):
+                with torch.no_grad():
+                    obs_t = torch.as_tensor(
+                        obs[None, :], dtype=torch.float32, device=device
+                    )
+                    norm = obs_normalizer.forward(obs_t, update=False)
+                    action = actor(norm)[0].cpu().numpy().astype(np.float64)
+                if t % stride == 0:
+                    frames.append(render_env.render())
+                obs, _, terminated, truncated, _ = render_env.step(action)
+                if terminated or truncated:
+                    break
+        finally:
+            render_env.close()
+
+        if not frames:
+            return None
+        # Encode to a small mp4 with ffmpeg (avoids heavy moviepy/imageio dependency).
+        path = Path(tempfile.gettempdir()) / f"bipedal_eval_step{step}.mp4"
+        h, w = frames[0].shape[:2]
+        cmd = [
+            "ffmpeg", "-y", "-loglevel", "error",
+            "-f", "rawvideo", "-vcodec", "rawvideo", "-pix_fmt", "rgb24",
+            "-s", f"{w}x{h}", "-r", str(args.render_fps), "-i", "-",
+            "-an", "-vcodec", "libx264", "-pix_fmt", "yuv420p", "-crf", "30",
+            str(path),
+        ]
+        proc = subprocess.run(cmd, input=np.stack(frames).tobytes(), capture_output=True)
+        if proc.returncode != 0 or not path.is_file():
+            print(f"WARNING: ffmpeg video encode failed: {proc.stderr.decode()[:200]}")
+            return None
+        return str(path)
+
     def update_main(data: TensorDict, logs_dict: TensorDict) -> TensorDict:
         with autocast(
             device_type=amp_device_type, dtype=amp_dtype, enabled=amp_enabled
@@ -536,12 +623,38 @@ def main() -> None:
     if device.type == "cuda":
         torch.cuda.reset_peak_memory_stats(device)
 
+    # Local checkpoints only (never uploaded to wandb): keep the latest and the best.
+    models_dir = Path(args.models_dir)
+    models_dir.mkdir(parents=True, exist_ok=True)
+    run_base = f"{args.env_name}__{args.exp_name}__{args.seed}"
+    latest_path = models_dir / f"{run_base}_latest.pt"
+    best_path = models_dir / f"{run_base}_best.pt"
+    video_dir = Path(tempfile.gettempdir()) / "bipedal_eval_videos" / run_base
+    video_dir.mkdir(parents=True, exist_ok=True)
+    best_eval_return = float("-inf")
+    previous_video_path: str | None = None
+
+    def save_checkpoint(step: int, path: Path) -> None:
+        save_params(
+            step,
+            actor,
+            qnet,
+            qnet_target,
+            obs_normalizer,
+            critic_obs_normalizer,
+            args,
+            str(path),
+        )
+
     dones = None
     pbar = tqdm.tqdm(total=args.total_timesteps, initial=global_step)
     start_time = None
     measure_burnin = global_step
     speed = 0.0
     desc = ""
+    # Episode stats accumulated since the last 100-step log window.
+    window_episode_returns: list[float] = []
+    window_episode_lengths: list[int] = []
 
     try:
         while global_step < args.total_timesteps:
@@ -562,6 +675,9 @@ def main() -> None:
 
             next_obs, rewards, dones, infos = envs.step(actions.float())
             truncations = infos["time_outs"]
+            if envs.completed_episode_returns:
+                window_episode_returns.extend(envs.completed_episode_returns)
+                window_episode_lengths.extend(envs.completed_episode_lengths)
 
             if args.reward_normalization:
                 update_stats(rewards, dones.float())
@@ -628,6 +744,14 @@ def main() -> None:
                             "env_rewards": rewards.mean(),
                             "buffer_rewards": raw_rewards.mean(),
                         }
+                        if window_episode_returns:
+                            logs["episode_return"] = float(
+                                np.mean(window_episode_returns)
+                            )
+                            logs["episode_length"] = float(
+                                np.mean(window_episode_lengths)
+                            )
+                            logs["episodes"] = len(window_episode_returns)
                         if (
                             eval_envs is not None
                             and args.eval_interval > 0
@@ -637,6 +761,29 @@ def main() -> None:
                             eval_avg_return, eval_avg_length = evaluate()
                             logs["eval_avg_return"] = eval_avg_return
                             logs["eval_avg_length"] = eval_avg_length
+                            if eval_avg_return > best_eval_return:
+                                best_eval_return = eval_avg_return
+                                print(
+                                    f"New best eval return {best_eval_return:.4f} "
+                                    f"at step {global_step}; saving {best_path}"
+                                )
+                                save_checkpoint(global_step, best_path)
+                    if args.use_wandb and (
+                        args.render_interval > 0
+                        and global_step % args.render_interval == 0
+                    ):
+                        print(f"Rendering evaluation video at step {global_step}")
+                        video_path = render_eval_video(global_step)
+                        if video_path is not None:
+                            # Upload only the small video; checkpoints stay local.
+                            logs["eval_video"] = wandb.Video(
+                                video_path, fps=args.render_fps, format="mp4"
+                            )
+                            if previous_video_path and os.path.exists(
+                                previous_video_path
+                            ):
+                                os.remove(previous_video_path)
+                            previous_video_path = video_path
                     if args.use_wandb:
                         wandb.log(
                             {
@@ -648,6 +795,8 @@ def main() -> None:
                             },
                             step=global_step,
                         )
+                        window_episode_returns.clear()
+                        window_episode_lengths.clear()
                     elif global_step % 500 == 0:
                         log_str = ", ".join(
                             f"{k}={v.item():.4f}" if torch.is_tensor(v) else f"{k}={v:.4f}"
@@ -669,17 +818,8 @@ def main() -> None:
                     and global_step > 0
                     and global_step % args.save_interval == 0
                 ):
-                    print(f"Saving model at global step {global_step}")
-                    save_params(
-                        global_step,
-                        actor,
-                        qnet,
-                        qnet_target,
-                        obs_normalizer,
-                        critic_obs_normalizer,
-                        args,
-                        f"models/{args.env_name}__{args.exp_name}__{args.seed}_{global_step}.pt",
-                    )
+                    print(f"Saving latest checkpoint at global step {global_step} -> {latest_path}")
+                    save_checkpoint(global_step, latest_path)
 
                 if (
                     device.type == "cuda"
@@ -694,26 +834,20 @@ def main() -> None:
             pbar.update(1)
     finally:
         pbar.close()
-        save_params(
-            global_step,
-            actor,
-            qnet,
-            qnet_target,
-            obs_normalizer,
-            critic_obs_normalizer,
-            args,
-            f"models/{args.env_name}__{args.exp_name}__{args.seed}_final.pt",
-        )
+        save_checkpoint(global_step, latest_path)
         if device.type == "cuda":
             peak = torch.cuda.max_memory_allocated(device) / 2**30
             reserved = torch.cuda.memory_reserved(device) / 2**30
             print(
                 f"Done. global_step={global_step} speed={speed:.2f} steps/s "
-                f"peak_allocated={peak:.2f}GiB reserved={reserved:.2f}GiB"
+                f"peak_allocated={peak:.2f}GiB reserved={reserved:.2f}GiB "
+                f"best_eval_return={best_eval_return:.4f}"
             )
         envs.close()
         if eval_envs is not None:
             eval_envs.close()
+        if args.use_wandb and wandb is not None:
+            wandb.finish()
 
 
 if __name__ == "__main__":

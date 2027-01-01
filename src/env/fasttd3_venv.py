@@ -63,7 +63,11 @@ class FastTD3BipedalVecEnv:
         self.episode_count = 0
         self.last_episode_lengths = np.zeros(self.num_envs, dtype=np.int64)
         self._episode_steps = np.zeros(self.num_envs, dtype=np.int64)
+        self._episode_rewards = np.zeros(self.num_envs, dtype=np.float64)
         self._non_foot_contacts = np.zeros(self.num_envs, dtype=bool)
+        # Completed-episode statistics since the previous `step()` call (for logging).
+        self.completed_episode_returns: list[float] = []
+        self.completed_episode_lengths: list[int] = []
 
         # Optional domain randomization (0 disables). Set BIPEDAL_DR_SCALE=0.1 for 10%.
         self._dr_scale = float(os.environ.get("BIPEDAL_DR_SCALE", "0.0"))
@@ -79,6 +83,7 @@ class FastTD3BipedalVecEnv:
             options = {"parameters": self._sample_dr_parameters()}
         obs, _ = self.envs[idx].reset(seed=seed, options=options)
         self._episode_steps[idx] = 0
+        self._episode_rewards[idx] = 0.0
         return obs
 
     def _sample_dr_parameters(self) -> dict[str, Any]:
@@ -134,10 +139,13 @@ class FastTD3BipedalVecEnv:
         rewards = np.empty(self.num_envs, dtype=np.float64)
         dones = np.zeros(self.num_envs, dtype=bool)
         truncations = np.zeros(self.num_envs, dtype=bool)
+        self.completed_episode_returns = []
+        self.completed_episode_lengths = []
 
         for i, env in enumerate(self.envs):
             obs, reward, terminated, truncated, info = env.step(actions_np[i])
             self._episode_steps[i] += 1
+            self._episode_rewards[i] += float(reward)
             next_obs[i] = obs
             raw_next_obs[i] = obs
             rewards[i] = reward
@@ -149,6 +157,8 @@ class FastTD3BipedalVecEnv:
                 truncations[i] = bool(truncated)
                 self.last_episode_lengths[i] = self._episode_steps[i]
                 self.episode_count += 1
+                self.completed_episode_returns.append(float(self._episode_rewards[i]))
+                self.completed_episode_lengths.append(int(self._episode_steps[i]))
                 # Auto-reset and return the fresh initial observation.
                 next_obs[i] = self._reset_one(i)
 
