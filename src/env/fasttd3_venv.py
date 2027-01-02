@@ -61,8 +61,13 @@ class FastTD3BipedalVecEnv:
             for _ in range(self.num_envs)
         ]
         self.asymmetric_obs = False
-        self.num_obs = self.envs[0].observation_space.shape[0]
-        self.num_actions = self.envs[0].action_space.shape[0]
+        # BipedalEnv spaces are Box; gymnasium's base Space types .shape as Optional,
+        # so narrow once here (Box.shape is always a concrete tuple).
+        obs_shape = self.envs[0].observation_space.shape
+        act_shape = self.envs[0].action_space.shape
+        assert obs_shape is not None and act_shape is not None
+        self.num_obs = obs_shape[0]
+        self.num_actions = act_shape[0]
         self.max_episode_steps = self.envs[0].MAX_EPISODE_STEPS
 
         self._next_seed = int(seed)
@@ -96,8 +101,9 @@ class FastTD3BipedalVecEnv:
         options: dict[str, Any] = {}
         if self._dr_scale > 0.0:
             options["parameters"] = self._sample_dr_parameters()
-        if self._cmd_range is not None:
-            options["command"] = self._sample_command()
+        cmd_range = self._cmd_range
+        if cmd_range is not None:
+            options["command"] = self._sample_command(cmd_range)
         obs, _ = self.envs[idx].reset(seed=seed, options=options or None)
         self._episode_steps[idx] = 0
         self._episode_rewards[idx] = 0.0
@@ -131,8 +137,8 @@ class FastTD3BipedalVecEnv:
             "com_offset": rng.uniform(-0.02 * s, 0.02 * s, size=3),
         }
 
-    def _sample_command(self) -> list[float]:
-        vx_r, vy_r, wz_r = self._cmd_range
+    def _sample_command(self, cmd_range: tuple[float, float, float]) -> list[float]:
+        vx_r, vy_r, wz_r = cmd_range
         scale = 1.0
         if self._cmd_warmup_steps > 0:
             scale = min(1.0, self._cmd_steps / self._cmd_warmup_steps)
