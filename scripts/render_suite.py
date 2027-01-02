@@ -19,6 +19,7 @@ Usage:
     uv run python scripts/render_suite.py --check-only  # headless 2-push survival check
     uv run python scripts/render_suite.py --preview-only  # candidate cameras -> PNGs
     uv run python scripts/render_suite.py --back-az 230   # full suite
+    uv run python scripts/render_suite.py --cmds-only   # command-tracking clips (merged into results.json)
 """
 
 from __future__ import annotations
@@ -41,6 +42,7 @@ if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 
 import eval_rl  # noqa: E402
+import mujoco  # noqa: E402
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
 import tyro  # noqa: E402
@@ -90,6 +92,15 @@ class Args:
     slowmo_stride: int = 2
     slowmo_fps: int = 30
     """slow-motion no-push playback (3.3x)"""
+    # --- command-tracking clips (--cmds-only) ---
+    cmds_only: bool = False
+    """render forward/backward/sideways/rotate command clips only, then exit"""
+    cmd_vx: float = 0.3
+    """forward/backward command speed magnitude (m/s); sign picks direction"""
+    cmd_vy: float = 0.15
+    """sideways command speed magnitude (m/s)"""
+    cmd_wz: float = 0.4
+    """yaw-rate command magnitude (rad/s)"""
     # --- camera / modes ---
     back_az: float = 230.0
     """azimuth for push_hero_back; confirm with --preview which +/-90 shows the back"""
@@ -97,6 +108,19 @@ class Args:
     """headless 2-push survival check (no rendering), then exit"""
     preview_only: bool = False
     """render one standing pose from each candidate camera -> PNGs, then exit"""
+
+
+def _tracking_errors(
+    command: list[float], priv: dict[str, Any]
+) -> tuple[float, float]:
+    """(lin_se, ang_se) for one step — same math as the env's tracking reward:
+    world linear velocity rotated into the torso frame, plus body-frame yaw rate."""
+    rot = np.empty(9, dtype=np.float64)
+    mujoco.mju_quat2Mat(rot, priv["base_quat"])
+    lvb = rot.reshape(3, 3).T @ priv["base_lin_vel"]
+    lin_se = float(np.sum((np.asarray(command[:2]) - lvb[:2]) ** 2))
+    ang_se = float((command[2] - priv["base_ang_vel"][2]) ** 2)
+    return lin_se, ang_se
 
 
 def render_episode(
@@ -112,12 +136,15 @@ def render_episode(
     stride: int,
     name: str,
     out_dir: Path,
+    command: list[float] | None = None,
 ) -> tuple[list[np.ndarray], dict[str, Any]]:
     """One episode pass; returns (frames, metrics).
 
     ``pushes`` is a list of (force_n, start_step, duration_steps). The env applies
     only one push window at a time, so once push k's window has elapsed we mutate
     the env's push attrs to push k+1 before the next step().
+    ``command`` is an optional [vx, vy, wz] target fed to the env at reset (used by
+    the --cmds-only clips); when set, per-step tracking errors are accumulated.
     """
     az, el, dist = cam
     c = env.track_cam
@@ -129,6 +156,8 @@ def render_episode(
     if pushes:
         f, s, d = pushes[0]
         opts["push"] = {"force": [f, 0.0, 0.0], "duration_steps": d, "start_step": s}
+    if command is not None:
+        opts["command"] = command
     obs, _ = env.reset(seed=seed, options=opts)
     pos0 = env.data.qpos[env.freejoint_qpos_adr : env.freejoint_qpos_adr + 3].copy()
 
@@ -138,6 +167,9 @@ def render_episode(
     push_active_steps = 0
     terminated = False
     length = 0
+    lin_se_sum = 0.0
+    ang_se_sum = 0.0
+    n_track = 0
     for t in range(total_steps):
         # Activate the next push once the previous push's window has fully elapsed.
         if next_push < len(pushes):
@@ -162,6 +194,11 @@ def render_episode(
         obs, _, term, trunc, _info = env.step(action)
         length = t + 1
         terminated = bool(term)
+        if command is not None:
+            lin_se, ang_se = _tracking_errors(command, _info["privileged_obs"])
+            lin_se_sum += lin_se
+            ang_se_sum += ang_se
+            n_track += 1
         if not terminated:
             max_tilt = max(max_tilt, tilt_deg(env))
         if t % stride == 0:
@@ -181,6 +218,9 @@ def render_episode(
         "push_active_steps": push_active_steps,
         "frames": len(frames),
     }
+    if command is not None and n_track > 0:
+        metrics["rms_lin_vel_err_m_s"] = round(float(np.sqrt(lin_se_sum / n_track)), 3)
+        metrics["rms_ang_vel_err_rad_s"] = round(float(np.sqrt(ang_se_sum / n_track)), 3)
     return frames, metrics
 
 
@@ -222,6 +262,78 @@ def preview_cameras(
         save_png(frame, path)
         outs.append(path)
     return outs
+
+
+def render_cmd_clips(
+    args: Args,
+    actor: Any,
+    obs_norm: Any,
+    device: torch.device,
+    out_dir: Path,
+    step: int | None,
+    xml_path: str,
+    jlw_scale: float,
+) -> None:
+    """Render forward/backward/sideways/rotate command-tracking clips (hero cam,
+    real-time), then merge their metrics into results.json under ``cmd_clips``."""
+    env = BipedalEnv(
+        render_mode="rgb_array", xml_path=xml_path, joint_limit_weight_scale=jlw_scale
+    )
+    env.render_width = args.width
+    env.render_height = args.height
+    cmd_clips = {
+        "cmd_forward": [args.cmd_vx, 0.0, 0.0],
+        "cmd_backward": [-args.cmd_vx, 0.0, 0.0],
+        "cmd_sideways": [0.0, args.cmd_vy, 0.0],
+        "cmd_rotate": [0.0, 0.0, args.cmd_wz],
+    }
+    cmd_results: dict[str, Any] = {}
+    try:
+        for vid_name, cmd in cmd_clips.items():
+            frames, m = render_episode(
+                env, actor, obs_norm, device, HERO,
+                seed=args.seed, pushes=[], total_steps=args.normal_steps,
+                stride=args.normal_stride, name=vid_name, out_dir=out_dir,
+                command=cmd,
+            )
+            encode(frames, args.normal_fps, out_dir / f"{vid_name}.mp4")
+            m["command_vx_vy_wz"] = cmd
+            m["playback_s"] = round(m["frames"] / args.normal_fps, 1)
+            m["realtime"] = True
+            cmd_results[vid_name] = m
+            print(
+                f"  {vid_name:>13}: cmd={cmd} -> {vid_name}.mp4 "
+                f"(survived={m['survived']}, "
+                f"rms_lin_err={m.get('rms_lin_vel_err_m_s')} m/s, "
+                f"rms_ang_err={m.get('rms_ang_vel_err_rad_s')} rad/s, "
+                f"playback={m['playback_s']}s REAL-TIME)"
+            )
+            del frames
+    finally:
+        env.close()
+
+    results_path = out_dir / "results.json"
+    doc: dict[str, Any] = {}
+    if results_path.is_file():
+        try:
+            doc = json.loads(results_path.read_text())
+        except (json.JSONDecodeError, OSError):
+            doc = {}
+    if not doc:
+        doc = {
+            "checkpoint": str(args.checkpoint),
+            "global_step": step,
+            "xml": xml_path,
+            "joint_limit_weight_scale": jlw_scale,
+            "seed": args.seed,
+        }
+    doc["cmd_clips"] = {
+        "playback": "real-time (stride 4 @ 50 fps)",
+        "camera_az_el_dist": list(HERO),
+        "videos": cmd_results,
+    }
+    results_path.write_text(json.dumps(doc, indent=2))
+    print(f"\nWrote {len(cmd_results)} command clips; merged results.json in {out_dir}")
 
 
 def main() -> None:
@@ -309,6 +421,10 @@ def main() -> None:
         for p in outs:
             print(f"    {p}")
         print("  -> pick which azimuth shows the BACK, then re-run with --back-az <az>")
+        return
+
+    if args.cmds_only:
+        render_cmd_clips(args, actor, obs_norm, device, out_dir, step, xml_path, jlw_scale)
         return
 
     env = BipedalEnv(
