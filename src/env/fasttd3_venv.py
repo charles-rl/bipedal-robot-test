@@ -39,6 +39,9 @@ class FastTD3BipedalVecEnv:
         device: torch.device | None = None,
         seed: int = 0,
         xml_path: str = "./bipedal-robot/scene.xml",
+        joint_limit_weight_scale: float = 1.0,
+        cmd_range: tuple[float, float, float] | None = None,
+        cmd_warmup_steps: int = 0,
         **_: Any,
     ):
         self.env_name = env_name
@@ -50,7 +53,11 @@ class FastTD3BipedalVecEnv:
         self.xml_path = xml_path
 
         self.envs = [
-            BipedalEnv(render_mode=render_mode, xml_path=xml_path)
+            BipedalEnv(
+                render_mode=render_mode,
+                xml_path=xml_path,
+                joint_limit_weight_scale=joint_limit_weight_scale,
+            )
             for _ in range(self.num_envs)
         ]
         self.asymmetric_obs = False
@@ -74,14 +81,24 @@ class FastTD3BipedalVecEnv:
         self._dr_rng = np.random.default_rng(int(seed) + 12345)
         self._dr_base = self.envs[0]._get_system_parameters()
 
+        # Optional velocity-command sampling (None disables). cmd_range holds the
+        # (vx, vy, wz) half-ranges; during warmup the range ramps linearly from zero
+        # with the number of step() calls so finetunes adapt gradually.
+        self._cmd_range = cmd_range
+        self._cmd_warmup_steps = max(0, int(cmd_warmup_steps))
+        self._cmd_steps = 0
+        self._cmd_rng = np.random.default_rng(int(seed) + 54321)
+
     # ------------------------------------------------------------------ reset
     def _reset_one(self, idx: int) -> np.ndarray:
         seed = self._next_seed
         self._next_seed += 1
-        options = None
+        options: dict[str, Any] = {}
         if self._dr_scale > 0.0:
-            options = {"parameters": self._sample_dr_parameters()}
-        obs, _ = self.envs[idx].reset(seed=seed, options=options)
+            options["parameters"] = self._sample_dr_parameters()
+        if self._cmd_range is not None:
+            options["command"] = self._sample_command()
+        obs, _ = self.envs[idx].reset(seed=seed, options=options or None)
         self._episode_steps[idx] = 0
         self._episode_rewards[idx] = 0.0
         return obs
@@ -114,6 +131,18 @@ class FastTD3BipedalVecEnv:
             "com_offset": rng.uniform(-0.02 * s, 0.02 * s, size=3),
         }
 
+    def _sample_command(self) -> list[float]:
+        vx_r, vy_r, wz_r = self._cmd_range
+        scale = 1.0
+        if self._cmd_warmup_steps > 0:
+            scale = min(1.0, self._cmd_steps / self._cmd_warmup_steps)
+        rng = self._cmd_rng
+        return [
+            float(rng.uniform(-scale * vx_r, scale * vx_r)),
+            float(rng.uniform(-scale * vy_r, scale * vy_r)),
+            float(rng.uniform(-scale * wz_r, scale * wz_r)),
+        ]
+
     def reset(self) -> torch.Tensor:
         observations = np.stack(
             [self._reset_one(i) for i in range(self.num_envs)], axis=0
@@ -125,6 +154,7 @@ class FastTD3BipedalVecEnv:
 
     # ------------------------------------------------------------------- step
     def step(self, actions):
+        self._cmd_steps += 1
         if not isinstance(actions, torch.Tensor):
             actions = torch.as_tensor(actions, device=self.device)
         actions_np = actions.detach().to("cpu", dtype=torch.float64).numpy()

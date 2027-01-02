@@ -5,3 +5,5 @@ MUJOCO_LOG.TXT
 models/
 *.egg-info/
 wandb/
+.pi/
+evals/

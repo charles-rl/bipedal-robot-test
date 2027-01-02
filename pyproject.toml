@@ -25,3 +25,9 @@ torch = { index = "pytorch-cu128" }
 name = "pytorch-cu128"
 url = "https://download.pytorch.org/whl/cu128"
 explicit = true
+
+[tool.ruff.lint]
+# scripts/* import project modules after sys.path manipulation; those imports
+# carry per-line `# noqa: E402`. Enabling E402 here keeps the directives
+# "used" (no RUF100) and matches the pi-lens python runner's rule set.
+extend-select = ["E402"]

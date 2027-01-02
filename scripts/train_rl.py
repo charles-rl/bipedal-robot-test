@@ -4,7 +4,7 @@ Run with:
     uv run python scripts/train_rl.py
 
 Defaults:
-- GPU 2 (override with --device_rank / CUDA_VISIBLE_DEVICES)
+- GPU 0 (override with --device_rank / CUDA_VISIBLE_DEVICES)
 - 128 CPU MuJoCo envs stepped sequentially, transitions moved to GPU
 - FastTD3 + SimbaV2 hyperparameters from the FastTD3 README for humanoid tasks
 - Logs metrics + small rollout videos to wandb (WANDB_API_KEY from env or .env)
@@ -37,11 +37,8 @@ import numpy as np  # noqa: E402
 import torch  # noqa: E402
 import torch.nn.functional as F  # noqa: E402
 import torch.optim as optim  # noqa: E402
-import tyro  # noqa: E402
-from tensordict import TensorDict, from_module  # noqa: E402
-from torch.amp import GradScaler, autocast  # noqa: E402
 import tqdm  # noqa: E402
-
+import tyro  # noqa: E402
 from fast_td3.fast_td3_simbav2 import Actor, Critic  # noqa: E402
 from fast_td3.fast_td3_utils import (  # noqa: E402
     EmpiricalNormalization,
@@ -50,6 +47,9 @@ from fast_td3.fast_td3_utils import (  # noqa: E402
     mark_step,
     save_params,
 )
+from tensordict import TensorDict, from_module  # noqa: E402
+from torch.amp import GradScaler, autocast  # noqa: E402
+
 from src.env.fasttd3_venv import FastTD3BipedalVecEnv  # noqa: E402
 
 torch.set_float32_matmul_precision("high")
@@ -83,8 +83,8 @@ class Args:
     """whether cudnn should be deterministic"""
     cuda: bool = True
     """enable CUDA"""
-    device_rank: int = 2
-    """CUDA device index to use (default: GPU 2)"""
+    device_rank: int = 0
+    """CUDA device index to use (default: GPU 0)"""
     project: str = "FastTD3-Bipedal"
     """wandb project name"""
     wandb_entity: str | None = None
@@ -97,6 +97,16 @@ class Args:
     """local directory for best/latest checkpoints (never uploaded to wandb)"""
     xml_path: str = str(ROOT / "bipedal-robot" / "scene.xml")
     """path to the MuJoCo scene XML"""
+    joint_limit_weight_scale: float = 1.0
+    """multiplier on the joint soft-limit penalty weight (1.0 = historical 10.0*dt default)"""
+    cmd_vx_range: float = 0.0
+    """half-range of sampled forward velocity commands in m/s (0 disables command sampling)"""
+    cmd_vy_range: float = 0.0
+    """half-range of sampled lateral velocity commands in m/s"""
+    cmd_wz_range: float = 0.0
+    """half-range of sampled yaw-rate commands in rad/s"""
+    cmd_warmup_steps: int = 0
+    """ramp command ranges linearly from 0 to full over this many vector steps (training envs only)"""
 
     # ---- vectorized env ----
     num_envs: int = 128
@@ -280,12 +290,20 @@ def main() -> None:
 
     # ---- environments ----
     if args.env_name.startswith("Bipedal"):
+        cmd_range = (
+            (args.cmd_vx_range, args.cmd_vy_range, args.cmd_wz_range)
+            if max(args.cmd_vx_range, args.cmd_vy_range, args.cmd_wz_range) > 0.0
+            else None
+        )
         envs = FastTD3BipedalVecEnv(
             env_name=args.env_name,
             num_envs=args.num_envs,
             device=device,
             seed=args.seed,
             xml_path=args.xml_path,
+            joint_limit_weight_scale=args.joint_limit_weight_scale,
+            cmd_range=cmd_range,
+            cmd_warmup_steps=args.cmd_warmup_steps,
         )
         eval_envs = (
             FastTD3BipedalVecEnv(
@@ -294,6 +312,10 @@ def main() -> None:
                 device=device,
                 seed=args.seed + 10000,
                 xml_path=args.xml_path,
+                joint_limit_weight_scale=args.joint_limit_weight_scale,
+                # Eval measures steady-state tracking: full command range, no warmup.
+                cmd_range=cmd_range,
+                cmd_warmup_steps=0,
             )
             if args.eval_interval > 0
             else None
@@ -378,11 +400,13 @@ def main() -> None:
     q_scheduler = optim.lr_scheduler.CosineAnnealingLR(
         q_optimizer,
         T_max=args.total_timesteps,
+        # pi-lens-ignore: Pyright:reportArgumentType
         eta_min=torch.tensor(args.critic_learning_rate_end, device=device),
     )
     actor_scheduler = optim.lr_scheduler.CosineAnnealingLR(
         actor_optimizer,
         T_max=args.total_timesteps,
+        # pi-lens-ignore: Pyright:reportArgumentType
         eta_min=torch.tensor(args.actor_learning_rate_end, device=device),
     )
 
@@ -593,13 +617,11 @@ def main() -> None:
         update_pol = torch.compile(update_pol, mode=compile_mode)  # type: ignore[assignment]
         policy = torch.compile(policy, mode=None)  # type: ignore[assignment]
         normalize_obs = torch.compile(obs_normalizer.forward, mode=None)
-        normalize_critic_obs = torch.compile(critic_obs_normalizer.forward, mode=None)
         if args.reward_normalization:
             update_stats = torch.compile(reward_normalizer.update_stats, mode=None)
         normalize_reward = torch.compile(reward_normalizer.forward, mode=None)
     else:
         normalize_obs = obs_normalizer.forward
-        normalize_critic_obs = critic_obs_normalizer.forward
         if args.reward_normalization:
             update_stats = reward_normalizer.update_stats
         normalize_reward = reward_normalizer.forward
@@ -671,6 +693,7 @@ def main() -> None:
                 device_type=amp_device_type, dtype=amp_dtype, enabled=amp_enabled
             ):
                 norm_obs = normalize_obs(obs)
+                # pi-lens-ignore: Pyright:reportArgumentType
                 actions = policy(obs=norm_obs, dones=dones)
 
             next_obs, rewards, dones, infos = envs.step(actions.float())
@@ -680,6 +703,7 @@ def main() -> None:
                 window_episode_lengths.extend(envs.completed_episode_lengths)
 
             if args.reward_normalization:
+                # pi-lens-ignore: Pyright:reportCallIssue, Pyright:reportPossiblyUnboundVariable
                 update_stats(rewards, dones.float())
 
             true_next_obs = torch.where(
@@ -742,6 +766,7 @@ def main() -> None:
                             "actor_grad_norm": logs_dict["actor_grad_norm"].mean(),
                             "critic_grad_norm": logs_dict["critic_grad_norm"].mean(),
                             "env_rewards": rewards.mean(),
+                            # pi-lens-ignore: Pyright:reportPossiblyUnboundVariable
                             "buffer_rewards": raw_rewards.mean(),
                         }
                         if window_episode_returns:

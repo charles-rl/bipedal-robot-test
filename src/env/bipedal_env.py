@@ -36,7 +36,7 @@ class BipedalEnv(gymnasium.Env):
         "left_knee_wheel",
     ]
 
-    def __init__(self, render_mode=None, xml_path='./bipedal-robot/scene.xml', print_info=False):
+    def __init__(self, render_mode=None, xml_path='./bipedal-robot-2/scene.xml', print_info=False, joint_limit_weight_scale=1.0):
         self.render_mode = render_mode
         self.print_info = print_info
         self.model = mujoco.MjModel.from_xml_path(xml_path)
@@ -133,10 +133,13 @@ class BipedalEnv(gymnasium.Env):
 
         # Joint soft-limit penalty settings
         self.soft_limit_factor = 0.9
-        self.joint_limit_weight = 1.0
 
         # Control timestep (dt = 0.0005 * 10 = 0.005 s at 200 Hz)
         self.dt = float(self.model.opt.timestep * self.FRAME_SKIP)
+        # Joint soft-limit penalty multiplier (1.0 = historical default). Persisted in
+        # checkpoints via the saved train args so evals reproduce the trained reward exactly.
+        self.joint_limit_weight_scale = float(joint_limit_weight_scale)
+        self.joint_limit_weight = 10.0 * self.joint_limit_weight_scale * self.dt
 
         # Standard exponential tracking kernel width (m^2/s^2 and rad^2/s^2)
         self.tracking_sigma = 0.25
@@ -145,9 +148,19 @@ class BipedalEnv(gymnasium.Env):
             "tracking_ang_vel": 0.5 * self.dt,
             "lin_vel_z": -4.0 * self.dt,
             "ang_vel_xy": -0.05 * self.dt,
-            "torques": -0.00002 * self.dt,
-            "collision": -0.001 * self.dt,
+            # "joint_motion": -0.001 * self.dt,  # disabled: q̈/Δt amplifier made falling optimal (evals/v4_reward_proposal.md)
+            "torques": -0.0005 * self.dt,
+            "action_rate": -0.25 * self.dt,
+            "collision": -0.05 * self.dt,
+            "feet_air_time": 4.0 * self.dt,
+            "single_foot_contact": 0.25 * self.dt,
         }
+        self.air_time_target = 0.1  # the last robot had only 0.099s max lift time
+
+        # State trackers for joint_motion and feet_air_time
+        self.prev_v_out = np.zeros(len(self.ACTUATOR_NAMES), dtype=np.float64)
+        self.feet_air_time = np.zeros(2, dtype=np.float64)       # [right, left]
+        self.last_foot_contacts = np.zeros(2, dtype=bool)        # [right, left]
 
         # External push state & walking command (zeros for standing MVP)
         self.push_force = np.zeros(3, dtype=np.float64)
@@ -385,6 +398,12 @@ class BipedalEnv(gymnasium.Env):
             (self.data.ctrl[self.act_ids] - self.q_home) / self.actuator_scale, -1.0, 1.0
         )
         self.prev_action = init_norm_act.astype(np.float64)
+        self.prev_v_out = (
+            self.data.qvel[self.act_dof_adrs] + self.data.qvel[self.bl_dof_adrs]
+        ).copy()
+        self.feet_air_time.fill(0.0)
+        right_c, left_c, _, _ = self._check_contacts()
+        self.last_foot_contacts = np.array([right_c, left_c], dtype=bool)
         mujoco.mj_forward(self.model, self.data)
 
         if self.print_info:
@@ -609,14 +628,44 @@ class BipedalEnv(gymnasium.Env):
         soft_high = center + half_span
         out_of_limits = np.maximum(soft_low - q_out, 0.0) + np.maximum(q_out - soft_high, 0.0)
         r_joint_limit = -self.joint_limit_weight * float(np.sum(np.square(out_of_limits)))
+        
+        # Joint motion: -||q_ddot||^2 - ||q_dot||^2
+        v_out = obs[6:12]
+        q_ddot = (v_out - self.prev_v_out) / self.dt
+        r_joint_motion = self.reward_weights.get("joint_motion", 0.0) * float(
+            np.sum(np.square(q_ddot)) + np.sum(np.square(v_out))
+        )
+
+        # Action rate: -||action - prev_action||^2
+        r_action_rate = self.reward_weights["action_rate"] * float(
+            np.sum(np.square(action - self.prev_action))
+        )
+
+        # Feet air time (2 feet for biped, not 4): only fires on touchdown
+        foot_contacts = priv["foot_contacts"].astype(bool)
+        first_contact = foot_contacts & (~self.last_foot_contacts)
+        self.feet_air_time += self.dt
+        r_feet_air_time = self.reward_weights["feet_air_time"] * float(
+            np.sum((self.feet_air_time - self.air_time_target) * first_contact)
+        )
+        self.feet_air_time *= ~foot_contacts
+        self.last_foot_contacts = foot_contacts.copy()
+        
+        # Single-foot contact: +1 when exactly one foot is on the floor
+        single_contact = float(np.sum(foot_contacts) == 1)
+        r_single_foot_contact = self.reward_weights["single_foot_contact"] * single_contact
 
         reward_terms = {
             "tracking_lin_vel": r_tracking_lin_vel,
             "tracking_ang_vel": r_tracking_ang_vel,
             "lin_vel_z": r_lin_vel_z,
             "ang_vel_xy": r_ang_vel_xy,
+            "joint_motion": r_joint_motion,
             "torques": r_torques,
+            "action_rate": r_action_rate,
             "collision": r_collision,
+            "feet_air_time": r_feet_air_time,
+            "single_foot_contact": r_single_foot_contact,
             "joint_limit": r_joint_limit,
         }
         reward = float(sum(reward_terms.values()))
@@ -633,6 +682,7 @@ class BipedalEnv(gymnasium.Env):
 
         # Store prev action (normalized) for action smoothness calculation / observation
         self.prev_action = action.copy()
+        self.prev_v_out = v_out.copy()
         return obs, reward, terminated, truncated, info
 
     def render(self):
