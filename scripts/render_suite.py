@@ -1,4 +1,4 @@
-"""Render the v4 demo suite (2-push recovery x2 cameras + no-push normal/slowmo).
+"""Render the demo suite (2-push recovery x2 cameras + no-push normal/slowmo).
 
 Why this exists: scripts/render_push.py makes a single-push multi-angle suite.
 This produces the four-clip deliverable in ONE folder:
@@ -16,9 +16,9 @@ angle shows the identical trajectory. Policy/scene/joint-limit scale come from
 the checkpoint's saved training args (same path as render_push.py).
 
 Usage:
-    uv run python scripts/render_v4_suite.py --check     # headless 2-push survival check
-    uv run python scripts/render_v4_suite.py --preview   # candidate cameras -> PNGs
-    uv run python scripts/render_v4_suite.py --back-az 230   # full suite
+    uv run python scripts/render_suite.py --check-only  # headless 2-push survival check
+    uv run python scripts/render_suite.py --preview-only  # candidate cameras -> PNGs
+    uv run python scripts/render_suite.py --back-az 230   # full suite
 """
 
 from __future__ import annotations
@@ -61,13 +61,13 @@ BACK_CANDIDATES: dict[str, tuple[float, float, float]] = {
 @dataclass
 class Args:
     checkpoint: Path = ROOT / "models/BipedalStand-v0__robot-v4__1_latest.pt"
-    """latest v4 checkpoint (saved training args supply xml + joint-limit scale)"""
+    """checkpoint to render (saved training args supply xml + joint-limit scale)"""
     seed: int = 12346
     """rollout seed (same as the push-robustness probe / render_push default)"""
     width: int = 640
     height: int = 480
     output_dir: str | None = None
-    """default: evals/v4_suite_<checkpoint-stem>_<UTC timestamp>"""
+    """default: evals/suite_<checkpoint-stem>_<UTC timestamp>"""
     # --- two-push config (world +x shoves on the torso) ---
     push_force: float = 2.5
     """N per push (2 N ~ gentle tap; ~6 N topples this 0.75 kg robot)"""
@@ -254,7 +254,7 @@ def main() -> None:
     step = meta.get("_global_step")
     dv = args.push_force * args.push_duration * 0.005 / torso_mass
     print(
-        f"v4 suite: {args.checkpoint.name} (global_step={step})\n"
+        f"suite: {args.checkpoint.name} (global_step={step})\n"
         f"  2 pushes x {args.push_force:g} N world +x, {args.push_duration} steps each "
         f"@ steps {args.push1_start} & {args.push2_start} (dv_torso ~ {dv:.2f} m/s each; "
         f"robot {total_mass:.2f} kg, torso {torso_mass:.2f} kg)"
@@ -269,7 +269,7 @@ def main() -> None:
     out_dir = (
         Path(args.output_dir)
         if args.output_dir
-        else ROOT / "evals" / f"v4_suite_{args.checkpoint.stem}_{ts}"
+        else ROOT / "evals" / f"suite_{args.checkpoint.stem}_{ts}"
     )
     out_dir.mkdir(parents=True, exist_ok=True)
 
